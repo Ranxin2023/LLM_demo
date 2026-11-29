@@ -61,22 +61,117 @@
         - [Increased Flexibility](#2-increased-flexibility)
         - [Cost Efficiency](#3-cost-efficiency)
     - [When Few-Shot Learning is Better than Zero Shot](#6-when-few-shot-learning-is-better-than-zero-shot)
+- [Some Common Examples of Prompt Engineering](#some-common-examples-of-prompt-engineering)
+    - [1. Zero Shot Prompting](#1-zero-shot-prompting)
+    - [2. One Shot Prompting](#2-one-shot-prompting)
+    - [3. Few Shot Prompting](#3-few-shot-prompting)
+    - [4. Chain of Thought Prompting](#4-chain-of-thought-prompting-cot)
+    - [5. Role-based Prompting](#5-role-based-prompting)
+    - [6. Contextual Prompting](#6-contextual-prompting)
+    - [7. Structured Output Prompting](#7-structured-output-prompting)
+    - [8. Prompt Chaining](#8-prompt-chaining)
+    - [9. Self COnsistency Prompting](#9-self-consistency-prompting)
+    - [10. React Prompting-Reason Act](#10-react-prompting-reason--act)
 
-## What is Prompt Engineering
-- **Prompt engineering** is the process of **designing, refining, and optimizing prompts** — the input instructions given to a large language model (LLM) — to guide it toward producing accurate, relevant, and high-quality outputs for a specific task.
-- Generative AI models are trained to generate outputs based on patterns in language, so well-structured prompts help them:
-    - Understand **context** and **intent** behind a query
-    - Reduce **ambiguity** and **bias**
-    - Produce **clearer**, **more accurate**, and **task-specific** results
+## What is Prompt Engineering?
 
-### Summary of What is Prompt Engineering
-| Aspect         | Explanation                                                                            |
-| -------------- | -------------------------------------------------------------------------------------- |
-| **Definition** | Crafting and refining prompts to guide generative AI toward accurate, relevant outputs |
-| **Goal**       | Bridge human intent and AI understanding                                               |
-| **Process**    | Iterative refinement of prompt wording, structure, and examples                        |
-| **Result**     | More accurate, context-aware, and efficient AI responses                               |
-| **Importance** | Reduces human postprocessing, improves reliability, and unlocks AI’s full potential    |
+### Definition
+
+**Prompt Engineering** is the process of designing, structuring, refining, and optimizing the input provided to a Large Language Model (LLM) to influence its behavior and guide it toward generating the desired output.
+
+Unlike fine-tuning, which modifies the model's internal weights through additional training, prompt engineering controls the model's behavior at **inference time without modifying its parameters**.
+
+LLMs generate responses by predicting tokens based on the input context and previously generated tokens. Therefore, the wording, structure, instructions, examples, and contextual information included in a prompt can significantly influence the model's output.
+
+### How Does Prompt Engineering Work?
+
+A well-designed prompt may contain the following components:
+
+- **Instruction:** Defines what task the model should perform.
+- **Context:** Provides relevant background information or external knowledge.
+- **Role:** Specifies the perspective or behavior the model should adopt.
+- **Examples:** Demonstrates the expected input-output patterns.
+- **Constraints:** Defines limitations, rules, or requirements.
+- **Output Format:** Specifies how the response should be structured, such as JSON, Markdown, or plain text.
+- **Input Data:** Contains the actual information that the model needs to process.
+
+Not every prompt requires all these components. The appropriate structure depends on the complexity and requirements of the task.
+
+### Example
+
+#### Basic Prompt
+
+```text
+Explain machine learning.
+```
+
+This prompt is ambiguous because it does not specify the target audience, level of detail, or expected output format.
+
+#### Engineered Prompt
+
+```text
+Role:
+You are a computer science professor.
+
+Task:
+Explain the fundamental concepts of machine learning.
+
+Context:
+The audience consists of undergraduate computer science
+students with basic Python programming experience.
+
+Requirements:
+- Explain supervised and unsupervised learning.
+- Provide one practical example for each.
+- Use simple technical terminology.
+- Keep the response under 300 words.
+
+Output Format:
+Return the explanation using Markdown headings.
+```
+
+The engineered prompt provides clearer instructions, reduces ambiguity, and gives the model more information about the expected response.
+
+### Prompt Engineering Workflow
+
+```mermaid
+graph TD
+    A[User Intent] --> B[Design Initial Prompt]
+    B --> C[LLM Inference]
+    C --> D[Generated Output]
+    D --> E[Evaluate Output]
+    E --> F{Meets Requirements?}
+    F -->|No| G[Refine Prompt]
+    G --> C
+    F -->|Yes| H[Final Output]
+```
+
+Prompt engineering is typically an **iterative process**. Developers evaluate the generated outputs and refine the prompt until it satisfies the desired requirements.
+
+### Why Does Prompt Engineering Matter?
+
+- **Accuracy:** Can improve the correctness of generated responses.
+- **Relevance:** Helps the model focus on the intended task.
+- **Consistency:** Encourages predictable and standardized outputs.
+- **Controllability:** Influences the model's tone, behavior, and output structure.
+- **Efficiency:** Reduces unnecessary responses and manual post-processing.
+- **Adaptability:** Allows a single pre-trained model to perform different tasks without retraining.
+- **Grounding:** Can reduce hallucinations by providing relevant external information.
+
+### Summary of Prompt Engineering
+
+| Aspect | Explanation |
+|--------|-------------|
+| **Definition** | Designing and optimizing model inputs to influence LLM behavior and output |
+| **Goal** | Translate human intent into instructions that an LLM can effectively follow |
+| **Mechanism** | Influence token generation through instructions, context, examples, and constraints |
+| **Execution Stage** | Inference time |
+| **Model Weight Modification** | No |
+| **Additional Training Required** | No |
+| **Process** | Design, execute, evaluate, and iteratively refine prompts |
+| **Result** | More accurate, relevant, consistent, and structured responses |
+| **Common Applications** | Classification, summarization, code generation, RAG, and AI agents |
+| **Limitations** | Cannot guarantee factual accuracy, eliminate hallucinations, or permanently change model behavior |
 
 ## Core Idea
 ### Generative AI and Its Dependence on Prompts
