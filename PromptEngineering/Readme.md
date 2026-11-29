@@ -72,6 +72,9 @@
     - [8. Prompt Chaining](#8-prompt-chaining)
     - [9. Self COnsistency Prompting](#9-self-consistency-prompting)
     - [10. React Prompting-Reason Act](#10-react-prompting-reason--act)
+    - [Comparison Prompt Chaining vs self](#comparison-prompt-chaining-vs-self-consistency-vs-react)
+    - [Comparison: Common Prompt Engineering Techniques](#comparison-common-prompt-engineering-techniques)
+    - [Prompt Engineering vs Fine Tuning](#prompt-engineering-vs-fine-tuning)
 
 ## What is Prompt Engineering?
 
@@ -1712,36 +1715,6 @@ Software Engineer
 - Function calling.
 - AI agent workflows.
 
-
-### Comparison: Common Prompt Engineering Techniques
-
-| Technique | Core Idea | Examples Required | Common Application |
-|-----------|-----------|-------------------|--------------------|
-| Zero-Shot | Direct instructions | 0 | Simple tasks |
-| One-Shot | Single demonstration | 1 | Pattern recognition |
-| Few-Shot | Multiple demonstrations | Multiple | Classification |
-| Chain-of-Thought | Intermediate reasoning | Optional | Complex reasoning |
-| Role-Based | Assign a role | Optional | Specialized assistants |
-| Contextual | Provide background knowledge | Optional | RAG |
-| Structured Output | Define output format | Optional | API integration |
-| Prompt Chaining | Sequential subtasks | Optional | Complex workflows |
-| Self-Consistency | Multiple generations and voting | Optional | Reasoning accuracy |
-| ReAct | Reasoning and tool execution | Optional | AI agents |
-
-
-### Prompt Engineering vs. Fine-Tuning
-
-| Feature | Prompt Engineering | Fine-Tuning |
-|---------|--------------------|-------------|
-| Modifies Model Weights | No | Yes |
-| Requires Training | No | Yes |
-| Adaptation Stage | Inference | Training |
-| Computational Cost | Generally lower | Generally higher |
-| Data Requirements | Instructions or examples | Training dataset |
-| Flexibility | Easily modified | Requires further training |
-| Implementation | Design input prompts | Update model parameters |
-| Common Applications | Task guidance, RAG, agents | Domain and behavior adaptation |
-
 ### 8. Prompt Chaining
 
 #### Definition
@@ -1935,3 +1908,32 @@ Commonly implemented using **LangChain** and **LangGraph**.
 | Modifies Model Weights | No | No | No |
 | Main Purpose | Task decomposition | Reasoning accuracy | Tool-based problem-solving |
 | Common Application | Complex workflows | Math and logic | AI agents |
+
+### Comparison: Common Prompt Engineering Techniques
+
+| Technique | Core Idea | Examples Required | Common Application |
+|-----------|-----------|-------------------|--------------------|
+| Zero-Shot | Direct instructions | 0 | Simple tasks |
+| One-Shot | Single demonstration | 1 | Pattern recognition |
+| Few-Shot | Multiple demonstrations | Multiple | Classification |
+| Chain-of-Thought | Intermediate reasoning | Optional | Complex reasoning |
+| Role-Based | Assign a role | Optional | Specialized assistants |
+| Contextual | Provide background knowledge | Optional | RAG |
+| Structured Output | Define output format | Optional | API integration |
+| Prompt Chaining | Sequential subtasks | Optional | Complex workflows |
+| Self-Consistency | Multiple generations and voting | Optional | Reasoning accuracy |
+| ReAct | Reasoning and tool execution | Optional | AI agents |
+
+
+### Prompt Engineering vs. Fine-Tuning
+
+| Feature | Prompt Engineering | Fine-Tuning |
+|---------|--------------------|-------------|
+| Modifies Model Weights | No | Yes |
+| Requires Training | No | Yes |
+| Adaptation Stage | Inference | Training |
+| Computational Cost | Generally lower | Generally higher |
+| Data Requirements | Instructions or examples | Training dataset |
+| Flexibility | Easily modified | Requires further training |
+| Implementation | Design input prompts | Update model parameters |
+| Common Applications | Task guidance, RAG, agents | Domain and behavior adaptation |
