@@ -1076,3 +1076,767 @@ Text: "The service was okay, nothing special." → Sentiment:
 ### 9. Interview-Ready Summary
 - Few-shot learning in LLMs refers to the model’s ability to perform new tasks by learning from a small number of examples provided directly in the prompt. By leveraging extensive pre-trained knowledge, the model generalizes task patterns without retraining. The main advantages include reduced data requirements, increased flexibility across tasks, and cost efficiency compared to fine-tuning, while offering better reliability than zero-shot learning.
 
+## Some Common Examples of Prompt Engineering
+### 1. Zero-Shot Prompting
+
+#### Definition
+**Zero-Shot Prompting** is a technique where the LLM is asked to perform a task without being provided with any examples or demonstrations.
+
+The model relies entirely on the knowledge and capabilities acquired during pre-training and subsequent training.
+
+#### How It Works
+1. Provide a clear task description.
+2. Specify any necessary instructions or constraints.
+3. Let the model generate a response without examples.
+
+#### Example
+
+**Prompt:**
+
+```text
+Classify the sentiment of the following sentence as
+Positive, Negative, or Neutral.
+
+Sentence: "The product is amazing!"
+```
+
+**Output:**
+
+```text
+Positive
+```
+
+#### Advantages
+- Simple and easy to implement.
+- Requires no demonstration examples.
+- Low input token consumption.
+- Suitable for straightforward tasks.
+
+#### Disadvantages
+- May struggle with complex or unfamiliar tasks.
+- Output format may be inconsistent.
+- Performance depends heavily on instruction clarity.
+
+#### Common Applications
+- Text summarization.
+- Translation.
+- Sentiment classification.
+- General question answering.
+
+
+### 2. One-Shot Prompting
+
+#### Definition
+**One-Shot Prompting** is a technique where a single example is provided within the prompt to demonstrate the expected behavior, reasoning pattern, or output format.
+
+#### How It Works
+1. Define the task.
+2. Provide one input-output example.
+3. Provide a new input.
+4. Let the model follow the demonstrated pattern.
+
+#### Example
+
+**Prompt:**
+
+```text
+Translate English into French.
+
+English: Hello
+French: Bonjour
+
+English: Thank you
+French:
+```
+
+**Output:**
+
+```text
+Merci
+```
+
+#### Advantages
+- Provides more guidance than zero-shot prompting.
+- Requires relatively few additional tokens.
+- Can improve output format consistency.
+- Easy to implement.
+
+#### Disadvantages
+- A single example may not represent all possible cases.
+- Poorly selected examples may negatively affect performance.
+- May not provide enough guidance for complex tasks.
+
+#### Common Applications
+- Translation.
+- Text classification.
+- Data extraction.
+- Output formatting.
+
+
+### 3. Few-Shot Prompting
+
+#### Definition
+**Few-Shot Prompting** is a technique where multiple examples are provided within the prompt to help the LLM recognize patterns and perform a specific task.
+
+It is a common form of **In-Context Learning (ICL)**, where the model adapts its behavior based on the examples provided in its context without updating its parameters.
+
+#### How It Works
+1. Define the task.
+2. Provide multiple input-output examples.
+3. Provide a new input.
+4. Let the model infer the pattern from the examples.
+5. Generate an output following the demonstrated pattern.
+
+#### Example
+
+**Prompt:**
+
+```text
+Classify the sentiment of each sentence.
+
+"I love this product." -> Positive
+"This is terrible." -> Negative
+"The package arrived today." -> Neutral
+
+"The service was excellent." ->
+```
+
+**Output:**
+
+```text
+Positive
+```
+
+#### Workflow
+
+```mermaid
+graph TD
+    A[Task Instructions] --> E[Construct Prompt]
+    B[Example 1] --> E
+    C[Example 2] --> E
+    D[Example 3] --> E
+    F[New Input] --> E
+    E --> G[LLM]
+    G --> H[Final Output]
+```
+
+#### Advantages
+- Can improve task accuracy and consistency.
+- Helps the model understand expected output patterns.
+- Supports task adaptation without additional training.
+- Useful for tasks requiring specialized formats.
+
+#### Disadvantages
+- Increases input token consumption.
+- Examples must be carefully selected.
+- Performance may be sensitive to example order.
+- Too many examples may consume the available context window.
+- Biased examples may introduce biased outputs.
+
+#### Common Applications
+- Sentiment classification.
+- Named Entity Recognition (NER).
+- Information extraction.
+- Text generation.
+- Domain-specific question answering.
+
+
+### 4. Chain-of-Thought Prompting (CoT)
+
+#### Definition
+**Chain-of-Thought (CoT) Prompting** is a technique that encourages an LLM to solve a complex problem through intermediate reasoning steps rather than immediately generating a final answer.
+
+It is particularly useful for tasks requiring mathematical, logical, or multi-step reasoning.
+
+#### How It Works
+1. Provide a problem to the LLM.
+2. Encourage the model to break the problem into intermediate steps.
+3. Generate intermediate calculations or reasoning.
+4. Produce the final answer.
+
+#### Example
+
+**Prompt:**
+
+```text
+A store has 50 apples.
+It sells 20 apples and receives 15 more.
+
+How many apples remain?
+
+Show the calculation step by step.
+```
+
+**Output:**
+
+```text
+Initial quantity: 50
+After selling: 50 - 20 = 30
+After receiving: 30 + 15 = 45
+
+Final Answer: 45
+```
+
+#### Workflow
+
+```mermaid
+graph TD
+    A[Input Question] --> B[Intermediate Step 1]
+    B --> C[Intermediate Step 2]
+    C --> D[Intermediate Step 3]
+    D --> E[Final Answer]
+```
+
+#### Types of Chain-of-Thought Prompting
+
+##### Zero-Shot CoT
+
+Encourage step-by-step reasoning without providing examples.
+
+```text
+Solve the following problem step by step.
+```
+
+##### Few-Shot CoT
+
+Provide multiple examples containing intermediate reasoning
+steps and final answers.
+
+```text
+Question: John has 5 apples and buys 3 more.
+
+Calculation: 5 + 3 = 8
+Answer: 8
+
+Question: Alice has 12 apples and gives away 4.
+
+Calculation:
+Answer:
+```
+
+#### Advantages
+- Can improve performance on complex reasoning tasks.
+- Breaks complicated problems into smaller steps.
+- Makes intermediate calculations easier to verify.
+- Can help identify logical errors.
+
+#### Disadvantages
+- May increase output token consumption.
+- May increase inference time.
+- Intermediate reasoning can still contain errors.
+- Generated explanations do not necessarily reflect the
+  model's actual internal reasoning.
+- May be unnecessary for simple tasks.
+
+#### Common Applications
+- Mathematical problem-solving.
+- Logical reasoning.
+- Algorithm design.
+- Multi-step question answering.
+- Complex problem-solving.
+
+
+### 5. Role-Based Prompting
+
+#### Definition
+**Role-Based Prompting** is a technique where the LLM is assigned a specific role, persona, or professional perspective to guide its response.
+
+The assigned role influences the model's tone, vocabulary,
+perspective, and level of technical detail.
+
+#### How It Works
+1. Assign a specific role to the LLM.
+2. Define its responsibilities or expected behavior.
+3. Provide the task or question.
+4. Generate a response consistent with the assigned role.
+
+#### Example
+
+**Prompt:**
+
+```text
+You are a senior software engineer specializing in
+Python and machine learning.
+
+Review the following code and identify:
+
+1. Potential performance issues.
+2. Memory management problems.
+3. Code readability issues.
+4. Possible optimizations.
+
+Provide explanations and improved code where necessary.
+```
+
+#### Implementation Example (LangChain)
+
+```python
+from langchain_core.prompts import ChatPromptTemplate
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a senior software engineer."),
+    ("human", "Review the following code:\n{code}")
+])
+```
+
+#### Advantages
+- Controls the tone and style of responses.
+- Helps generate domain-specific explanations.
+- Improves consistency across multiple interactions.
+- Allows developers to define specialized assistant behavior.
+
+#### Disadvantages
+- Assigning a role does not grant actual professional expertise.
+- The model may still generate incorrect information.
+- Overly restrictive roles may reduce flexibility.
+- Vague role descriptions may produce inconsistent results.
+
+#### Common Applications
+- AI tutors.
+- Customer support assistants.
+- Code review assistants.
+- Technical documentation.
+- Domain-specific chatbots.
+
+
+### 6. Contextual Prompting
+
+#### Definition
+**Contextual Prompting** is a technique that provides relevant background information, external knowledge, or supporting documents within the prompt to help the LLM generate more accurate and context-aware responses.
+
+Instead of relying entirely on its internal knowledge, the
+model uses the information supplied in the prompt.
+
+#### How It Works
+1. Identify relevant background information.
+2. Insert the information into the prompt.
+3. Provide the user's question.
+4. Instruct the model to answer based on the supplied context.
+
+#### Example
+
+**Prompt:**
+
+```text
+Context:
+Our company offers a 30-day return policy.
+Opened products are eligible for a 50% refund.
+
+Question:
+Can a customer return an opened product after 15 days?
+
+Instructions:
+Answer using only the provided context.
+If the context does not contain sufficient information,
+state that the answer is unknown.
+```
+
+**Output:**
+
+```text
+Yes. The customer is eligible for a 50% refund because
+the product is within the 30-day return period.
+```
+
+#### Workflow
+
+```mermaid
+graph TD
+    A[Background Information] --> C[Construct Prompt]
+    B[User Question] --> C
+    C --> D[LLM]
+    D --> E[Context-Aware Answer]
+```
+
+#### Relationship with RAG
+
+**Retrieval-Augmented Generation (RAG)** is a common application
+of contextual prompting.
+
+In a RAG system, relevant information is automatically
+retrieved from an external knowledge source and inserted
+into the prompt.
+
+```mermaid
+graph TD
+    A[User Question] --> B[Retriever]
+    C[External Knowledge Base] --> B
+    B --> D[Retrieved Documents]
+    D --> E[Augmented Prompt]
+    A --> E
+    E --> F[LLM]
+    F --> G[Final Answer]
+```
+
+#### Advantages
+- Can improve factual accuracy.
+- Can reduce hallucinations by grounding responses in context.
+- Allows the model to use private or domain-specific information.
+- Supports updated information without retraining the model.
+- Improves relevance to specific tasks.
+
+#### Disadvantages
+- Increases input token consumption.
+- Performance depends on the quality of the supplied context.
+- Irrelevant information may confuse the model.
+- Limited by the model's context window.
+- The model may still misinterpret or ignore supplied information.
+
+#### Common Applications
+- Retrieval-Augmented Generation (RAG).
+- Enterprise knowledge bases.
+- Document question answering.
+- Customer support systems.
+- Domain-specific AI assistants.
+
+
+### 7. Structured Output Prompting
+
+#### Definition
+**Structured Output Prompting** is a technique that instructs an LLM to generate responses in a predefined format, such as JSON, XML, CSV, Markdown, or a specific schema.
+
+This allows the generated output to be processed
+programmatically by external applications.
+
+#### How It Works
+1. Define the task.
+2. Specify the expected output format or schema.
+3. Provide the input data.
+4. Generate the structured output.
+5. Parse and validate the output programmatically.
+
+#### Example
+
+**Prompt:**
+
+```text
+Extract the person's name, age, and occupation.
+
+Return only valid JSON using the following structure:
+
+{
+    "name": "string",
+    "age": "integer",
+    "occupation": "string"
+}
+
+Text:
+Alice is a 25-year-old software engineer.
+
+Do not include additional explanations.
+```
+
+**Output:**
+
+```json
+{
+    "name": "Alice",
+    "age": 25,
+    "occupation": "Software Engineer"
+}
+```
+
+#### Workflow
+
+```mermaid
+graph TD
+    A[Unstructured Input] --> C[Construct Prompt]
+    B[Output Schema] --> C
+    C --> D[LLM]
+    D --> E[Structured Output]
+    E --> F[Parser and Validator]
+    F --> G{Valid Output?}
+    G -->|Yes| H[Application or Database]
+    G -->|No| I[Retry or Error Handling]
+    I --> D
+```
+
+#### Implementation Example (LangChain + Pydantic)
+
+```python
+from pydantic import BaseModel, Field
+from langchain_openai import ChatOpenAI
+
+
+class Person(BaseModel):
+    name: str = Field(description="Person's name")
+    age: int = Field(description="Person's age")
+    occupation: str = Field(description="Person's occupation")
+
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+structured_llm = llm.with_structured_output(Person)
+
+result = structured_llm.invoke(
+    "Extract the person's information: "
+    "Alice is a 25-year-old software engineer."
+)
+
+print(result.name)
+print(result.age)
+print(result.occupation)
+```
+
+**Output:**
+
+```text
+Alice
+25
+Software Engineer
+```
+
+#### Prompt-Based vs. Schema-Enforced Structured Output
+
+| Feature | Prompt-Based | Schema-Enforced |
+|---------|--------------|-----------------|
+| Format Control | Natural language instructions | Predefined schema |
+| Reliability | Variable | Generally higher |
+| Validation | External validation required | Schema validation supported |
+| Flexibility | High | Restricted by schema |
+| Implementation | Simple prompt | API or framework support |
+
+#### Advantages
+- Makes LLM outputs machine-readable.
+- Simplifies integration with external applications.
+- Improves output consistency.
+- Reduces manual data processing.
+- Supports automated workflows.
+
+#### Disadvantages
+- Prompt instructions alone do not guarantee valid output.
+- Complex schemas may be difficult for some models to follow.
+- Additional validation and error handling may be required.
+- Schema compliance does not guarantee factual correctness.
+
+#### Common Applications
+- API integration.
+- Database insertion.
+- Information extraction.
+- Automated data processing.
+- Function calling.
+- AI agent workflows.
+
+
+### Comparison: Common Prompt Engineering Techniques
+
+| Technique | Core Idea | Examples Required | Common Application |
+|-----------|-----------|-------------------|--------------------|
+| Zero-Shot | Direct instructions | 0 | Simple tasks |
+| One-Shot | Single demonstration | 1 | Pattern recognition |
+| Few-Shot | Multiple demonstrations | Multiple | Classification |
+| Chain-of-Thought | Intermediate reasoning | Optional | Complex reasoning |
+| Role-Based | Assign a role | Optional | Specialized assistants |
+| Contextual | Provide background knowledge | Optional | RAG |
+| Structured Output | Define output format | Optional | API integration |
+| Prompt Chaining | Sequential subtasks | Optional | Complex workflows |
+| Self-Consistency | Multiple generations and voting | Optional | Reasoning accuracy |
+| ReAct | Reasoning and tool execution | Optional | AI agents |
+
+
+### Prompt Engineering vs. Fine-Tuning
+
+| Feature | Prompt Engineering | Fine-Tuning |
+|---------|--------------------|-------------|
+| Modifies Model Weights | No | Yes |
+| Requires Training | No | Yes |
+| Adaptation Stage | Inference | Training |
+| Computational Cost | Generally lower | Generally higher |
+| Data Requirements | Instructions or examples | Training dataset |
+| Flexibility | Easily modified | Requires further training |
+| Implementation | Design input prompts | Update model parameters |
+| Common Applications | Task guidance, RAG, agents | Domain and behavior adaptation |
+
+### 8. Prompt Chaining
+
+#### Definition
+**Prompt Chaining** is a technique that breaks a complex task into multiple smaller prompts, where the output of one prompt becomes the input of the next.
+
+#### How It Works
+1. Break a complex task into smaller, manageable subtasks.
+2. Execute each subtask using a separate LLM call.
+3. Pass the output of each step to the next prompt.
+4. Generate the final result.
+
+#### Example
+
+Suppose we want an LLM to analyze and summarize a document.
+
+- **Prompt 1:** Extract the key information from the document.
+- **Prompt 2:** Analyze the extracted information and identify important patterns.
+- **Prompt 3:** Generate a concise summary based on the analysis.
+
+```mermaid
+graph TD
+    A[Input Document] --> B[Prompt 1: Extract Information]
+    B --> C[Prompt 2: Analyze Information]
+    C --> D[Prompt 3: Generate Summary]
+    D --> E[Final Output]
+```
+
+#### Advantages
+- Simplifies complex tasks.
+- Makes intermediate results easier to inspect and debug.
+- Allows different prompts or models to specialize in different subtasks.
+- Can improve output quality and consistency.
+
+#### Disadvantages
+- Requires multiple LLM calls.
+- Increases latency and computational costs.
+- Errors from earlier steps may propagate to later steps.
+
+#### Common Applications
+- Document analysis and summarization.
+- Automated data processing.
+- Multi-step question answering.
+- Complex AI workflows.
+
+Commonly implemented using frameworks such as **LangChain** and **LangGraph**.
+
+### 9. Self-Consistency Prompting
+
+#### Definition
+**Self-Consistency Prompting** is a technique that generates multiple independent reasoning paths for the same problem and selects the most consistent final answer, typically through majority voting.
+
+Instead of relying on a single response, the LLM generates multiple possible solutions.
+
+#### How It Works
+1. Provide the same question to the LLM.
+2. Generate multiple independent reasoning paths using sampling.
+3. Extract the final answer from each response.
+4. Compare the answers using majority voting.
+5. Return the most frequently occurring answer.
+
+#### Example
+
+Suppose an LLM generates five independent answers to a mathematical problem:
+
+| Attempt | Answer |
+|---------|--------|
+| 1       | 42     |
+| 2       | 38     |
+| 3       | 42     |
+| 4       | 42     |
+| 5       | 40     |
+
+**Final Answer:** 42 (3 out of 5 responses)
+
+```mermaid
+graph TD
+    A[Input Question] --> B[Reasoning Path 1]
+    A --> C[Reasoning Path 2]
+    A --> D[Reasoning Path 3]
+    B --> E[Answer: 42]
+    C --> F[Answer: 38]
+    D --> G[Answer: 42]
+    E --> H[Majority Voting]
+    F --> H
+    G --> H
+    H --> I[Final Answer: 42]
+```
+
+#### Advantages
+- Can improve reasoning accuracy.
+- Reduces dependence on a single generated response.
+- Can reduce the impact of individual reasoning errors.
+- Does not require additional model training.
+
+#### Disadvantages
+- Requires multiple LLM generations.
+- Increases inference time and computational costs.
+- Majority voting does not guarantee correctness.
+- Difficult to apply to open-ended questions without clearly comparable answers.
+
+#### Common Applications
+- Mathematical problem-solving.
+- Logical reasoning.
+- Multiple-choice questions.
+- Complex decision-making tasks.
+
+### 10. ReAct Prompting (Reason + Act)
+
+#### Definition
+**ReAct (Reasoning and Acting)** is a prompting and agent framework that combines LLM reasoning with external tool execution.
+
+Instead of generating an answer entirely from its internal knowledge, the LLM can interact with external tools, observe their results, and determine its next action.
+
+#### Key Components
+
+- **Reason:** Determine what information or action is needed.
+- **Act:** Execute an external tool, such as a calculator, search engine, database, or API.
+- **Observe:** Receive and process the result returned by the tool.
+- **Repeat:** Continue the reasoning and action cycle until sufficient information is available.
+- **Final Answer:** Generate a response based on the available information and tool results.
+
+#### Example
+
+**Prompt:**
+
+```text
+Answer the user's question.
+Use the calculator tool when arithmetic is required.
+Use the tool result to produce the final answer.
+
+Question: What is 123 × 456?
+```
+
+**Execution Process:**
+
+```text
+Reason: A multiplication calculation is required.
+
+Act: calculator(123 * 456)
+
+Observation: 56088
+
+Final Answer: 56,088
+```
+
+#### Workflow
+
+```mermaid
+graph TD
+    A[User Question] --> B[LLM Reasoning]
+    B --> C{Tool Required?}
+    C -->|Yes| D[Execute Tool]
+    D --> E[Observe Tool Result]
+    E --> B
+    C -->|No| F[Generate Final Answer]
+```
+
+#### Advantages
+- Allows LLMs to access external knowledge.
+- Can reduce hallucinations by grounding answers in tool results.
+- Enables interaction with real-world systems.
+- Supports dynamic, multi-step problem-solving.
+- Allows the model to adapt its actions based on intermediate results.
+
+#### Disadvantages
+- Requires external tools and an execution environment.
+- Increases system complexity.
+- May introduce additional latency and computational costs.
+- The model may select incorrect tools or enter unnecessary loops.
+- Incorrect tool results may lead to incorrect answers.
+
+#### Common Applications
+- AI agents.
+- Web search assistants.
+- Database querying.
+- Automated software engineering.
+- API integration.
+- Autonomous multi-step workflows.
+
+Commonly implemented using **LangChain** and **LangGraph**.
+
+### Comparison: Prompt Chaining vs. Self-Consistency vs. ReAct
+
+| Feature | Prompt Chaining | Self-Consistency | ReAct |
+|---------|-----------------|------------------|-------|
+| Core Idea | Sequential subtasks | Multiple reasoning paths | Reasoning + Acting |
+| Execution | Sequential | Independent generations | Iterative |
+| External Tools | Optional | Not required | Typically required |
+| Control Flow | Usually predefined | Multiple paths + voting | Dynamic |
+| Multiple LLM Calls | Typically | Yes | Typically |
+| Modifies Model Weights | No | No | No |
+| Main Purpose | Task decomposition | Reasoning accuracy | Tool-based problem-solving |
+| Common Application | Complex workflows | Math and logic | AI agents |
