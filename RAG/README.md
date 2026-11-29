@@ -3,8 +3,14 @@
 - [Generation of RAG](#generation-of-rag)
     - [Naive RAG](#naive-rag)
         - [Naive RAG Overview](#generation-1----naive-rag)
-        - [Advantage of Naive RAG](#generation-2--advanced-rag)
-        - [Multi-Hop RAG](#generation-3--multi-hop-rag)
+            - [Naive RAG Overview](#naive-rag-overview)
+            - [Naive RAG Pipeline](#naive-rag-pipeline)
+    - [Advantage RAG](#generation-2--advanced-rag)
+    - [Multi-Hop RAG](#generation-3--multi-hop-rag)
+    - [Graph RAG](#generation-4--graph-rag)
+    - [Agentic RAG](#generation-5--agentic-rag)
+    - [Multi-modal RAG](#generation-6--multimodal-rag)
+    - [Summary of RAG Generation](#summary-of-rag-generation)
 ## Generation of RAG
 ### Generation 1 -  Naive RAG
 #### Naive RAG Overview
