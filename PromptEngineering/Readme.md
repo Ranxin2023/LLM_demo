@@ -1,6 +1,9 @@
 # Prompt Engineering
 ## Table of Contennts
 - [What is Prompt Engineering](#what-is-prompt-engineering)
+    - [Definition](#definition)
+    - [How Does Prompt Engineering Work](#how-does-prompt-engineering-work)
+    - [Example in What is Prompt Engineering](#example-in-what-is-prompt-engineering)
 - [Core Idea](#core-idea)
     - [Generative AI and its Dependence on Prompts](#generative-ai-and-its-dependence-on-prompts)
 - [Why is Prompt Engineering Important](#why-is-prompt-engineering-important)
@@ -10,6 +13,8 @@
     - [Input Data](#3-input-data)
     - [Output Instructions](#4-output-instructions)
     - [How these Elements Work Together](#how-these-elements-work-together)
+- [Model By Model Prompt Engineering](#model-by-model-prompt-engineering)
+    - [GPT Models](#1-gpt-models-openai)
 - [What Skills Does a Prompt Engineer Need](#what-skills-does-a-prompt-engineer-need)
     - [Familiar with LLMs](#familiarity-with-large-language-models-llms)
     - [Strong Communication Skills](#strong-communication-skills)
@@ -100,7 +105,7 @@ A well-designed prompt may contain the following components:
 
 Not every prompt requires all these components. The appropriate structure depends on the complexity and requirements of the task.
 
-### Example
+### Example in What is Prompt Engineering
 
 #### Basic Prompt
 
@@ -419,84 +424,760 @@ Provide three concise bullet points, each under 15 words.
     - Reduces hallucination
 
 ## Model-by-Model Prompt Engineering
-### 1. GPT-4 / GPT-4o (OpenAI)
-#### Prompt style
-- Natural language
-- Conversational
-- Strong instruction following
-- Role + task + constraints work very well
-#### Recommended structure
-```text
-You are a <role>.
+### 1. GPT Models (OpenAI)
 
+GPT models have evolved from traditional autoregressive
+text-completion models into instruction-following,
+reasoning-capable, multimodal, and tool-enabled AI systems.
+
+Different generations benefit from different prompting strategies.
+
+#### 1.1 GPT-3.5
+
+##### Prompt style
+- Explicit and detailed instructions.
+- Benefits from few-shot examples.
+- Clearly defined input and output formats.
+- Requires more guidance for complex tasks.
+
+##### Recommended structure
+
+```text
 Task:
-<what you want the model to do>
+<task description>
+
+Instructions:
+- <instruction 1>
+- <instruction 2>
+
+Examples:
+Input: <example input>
+Output: <example output>
+
+Now perform the task.
+
+Input:
+<actual input>
+
+Output:
+```
+
+#### 1.2 GPT-4 / GPT-4o / GPT-4.1
+
+##### Prompt style
+- Strong instruction following.
+- Supports complex contextual information.
+- Role-based and structured prompting.
+- Multimodal prompting on supported models.
+- Explicit workflow instructions when necessary.
+
+##### Recommended structure
+
+```text
+Role:
+<role description>
+
+Objective:
+<task objective>
+
+Context:
+<background information>
+
+Instructions:
+- <instruction 1>
+- <instruction 2>
 
 Constraints:
 - <constraint 1>
 - <constraint 2>
 
+Input:
+<input data>
+
 Output format:
-<format>
-
+<expected format>
 ```
-### 2. GPT-3.5 (OpenAI)
-#### Prompt style
-- More explicit than GPT-4
-- Benefits from structure and examples
-- Sensitive to ambiguity
-#### Recommended structure
-```text
-Task: <task description>
 
-Instructions:
-- Step 1
-- Step 2
+##### Multimodal prompting example (GPT-4o)
 
-Example:
-Input: ...
-Output: ...
-
-Now perform the task:
-Input: ...
-
-```
-### 3. Claude (Anthropic)
-#### Prompt style
-- Polite
-- Explicit
-- Safety-aware
-- Handles long context extremely well
-#### Recommended structure
 ```text
 Task:
-<clear task>
+Analyze the attached architecture diagram.
+
+Requirements:
+- Identify the major system components.
+- Explain the data flow between components.
+- Identify potential performance bottlenecks.
+- Recommend architectural improvements.
+
+Return:
+1. Architecture overview
+2. Component analysis
+3. Potential problems
+4. Recommendations
+```
+
+
+#### 1.3 OpenAI Reasoning Models (o1 / o3 / o4-mini)
+
+##### Prompt style
+- Goal-oriented rather than heavily procedural.
+- Simple and direct instructions.
+- Clearly defined constraints.
+- Explicit success criteria.
+- Zero-shot prompting as the initial approach.
+- Avoid unnecessary instructions prescribing every reasoning step.
+
+##### Recommended structure
+
+```text
+Problem:
+<problem description>
+
+Given:
+<available information>
+
+Objective:
+<desired result>
+
+Constraints:
+- <constraint 1>
+- <constraint 2>
+
+Success criteria:
+<conditions that a correct solution must satisfy>
+
+Output:
+<final answer and verifiable explanation>
+```
+
+##### Example
+
+```text
+Problem:
+Design an algorithm to detect cycles in a directed graph.
+
+Constraints:
+- Time complexity must be O(V + E).
+- The graph may contain disconnected components.
+- Use Python.
+
+Success criteria:
+- Correctly detects all directed cycles.
+- Handles empty graphs and self-loops.
+
+Output:
+- Algorithm explanation
+- Python implementation
+- Complexity analysis
+- Test cases
+```
+
+
+#### 1.4 GPT-5 / GPT-5.6
+
+##### Prompt style
+- Objective-oriented instructions.
+- Supports native reasoning and configurable reasoning effort.
+- Suitable for complex coding and research workflows.
+- Benefits from clearly defined task boundaries.
+- Supports structured outputs and tool calling.
+- Avoid redundant reasoning instructions.
+
+##### Recommended structure
+
+```text
+Role:
+<role and responsibilities>
+
+Objective:
+<desired outcome>
 
 Context:
-<relevant background>
+<relevant information>
 
 Requirements:
 - <requirement 1>
 - <requirement 2>
 
-Output format:
-<format>
+Constraints:
+- <constraint 1>
+- <constraint 2>
 
+Available tools:
+<tools provided by the application>
+
+Success criteria:
+<conditions for successful completion>
+
+Deliverables:
+<expected artifacts or outputs>
 ```
-#### Example
+
+##### Example
+
 ```text
-Please provide a neutral and balanced explanation.
+Role:
+You are a backend software engineer.
 
-Context:
-This explanation is for non-technical readers.
+Objective:
+Design a scalable REST API for an e-commerce platform.
 
-Task:
-Explain what zero-shot learning is.
+Requirements:
+- Support users, products, orders, and payments.
+- Use FastAPI and PostgreSQL.
+- Include authentication and authorization.
+- Handle concurrent requests safely.
 
-Guidelines:
-- Avoid jargon
-- Use clear examples
+Constraints:
+- Follow REST conventions.
+- Avoid unnecessary dependencies.
+- Do not invent unsupported API capabilities.
 
+Success criteria:
+- Clear endpoint definitions.
+- Valid database schema.
+- Appropriate error handling.
+- Secure authentication design.
+
+Deliverables:
+1. Architecture
+2. Database schema
+3. API endpoints
+4. Implementation examples
+```
+
+
+#### 1.5 GPT-6 / GPT-6.1 / GPT-6.2
+
+##### Representative models
+- GPT-6.2 Astra
+- GPT-6.2 Sol
+- GPT-6.1 Terra
+- GPT-6 Luna
+
+##### Prompt style
+- Outcome-oriented prompting.
+- Precise task definitions and acceptance criteria.
+- Explicit scope and permission boundaries.
+- Relevant context instead of excessive instructions.
+- Tool-enabled and agentic execution.
+- Configurable reasoning effort where supported.
+- Verification based on the requirements of the task.
+
+##### Recommended structure
+
+```text
+# Objective
+<what must be accomplished>
+
+# Context
+<project information and relevant background>
+
+# Scope
+<what the model should and should not change>
+
+# Requirements
+- <functional requirement>
+- <technical requirement>
+
+# Tools
+<available tools and when to use them>
+
+# Acceptance Criteria
+- <measurable condition 1>
+- <measurable condition 2>
+
+# Deliverables
+<required outputs>
+
+# Completion
+Stop when the acceptance criteria are satisfied.
+Report any unresolved issues or limitations.
+```
+
+##### Software engineering agent example
+
+```text
+# Role
+You are a software engineering agent working in an
+existing production repository.
+
+# Objective
+Implement Redis caching for the product search endpoint.
+
+# Context
+The application uses FastAPI, PostgreSQL, and Redis.
+
+# Scope
+- Modify only search-related components.
+- Preserve existing public API behavior.
+- Do not introduce unrelated architectural changes.
+
+# Requirements
+- Implement cache-aside behavior.
+- Use a configurable TTL.
+- Invalidate affected cache entries after product updates.
+- Preserve database fallback when Redis is unavailable.
+
+# Verification
+- Run relevant existing tests.
+- Add tests for cache hits, misses, and invalidation.
+- Verify that Redis failures do not break the endpoint.
+
+# Acceptance Criteria
+- Existing tests continue to pass.
+- Cache behavior satisfies the new requirements.
+- No breaking API changes are introduced.
+
+# Deliverables
+- Updated implementation.
+- Unit tests.
+- Summary of changes.
+- Actual test results and remaining limitations.
+```
+### 2. Claude Models (Anthropic)
+
+Claude models support a wide variety of tasks, including
+document analysis, software engineering, reasoning,
+multimodal understanding, and agentic workflows.
+
+Common prompting techniques include XML-based prompt
+organization, contextual grounding, explicit instructions,
+and configurable thinking capabilities.
+
+
+#### 2.1 Claude 3 / Claude 3.5 / Claude 3.7
+
+##### Prompt style
+- Clear natural-language instructions.
+- XML tags for separating instructions and input data.
+- Relevant background context.
+- Few-shot examples for specialized tasks.
+- Explicit output requirements.
+- Long-document analysis.
+- Extended thinking on supported variants.
+
+##### Recommended structure
+
+```xml
+<role>
+<role description>
+</role>
+
+<context>
+<background information>
+</context>
+
+<task>
+<task description>
+</task>
+
+<requirements>
+- <requirement 1>
+- <requirement 2>
+</requirements>
+
+<input>
+<input data>
+</input>
+
+<output_format>
+<expected format>
+</output_format>
+```
+
+##### Example
+
+```xml
+<role>
+You are a senior software architect.
+</role>
+
+<context>
+The application is a distributed e-commerce system.
+It uses microservices and an event-driven architecture.
+</context>
+
+<task>
+Evaluate the proposed system architecture.
+</task>
+
+<requirements>
+- Identify scalability bottlenecks.
+- Identify potential single points of failure.
+- Explain consistency trade-offs.
+- Recommend practical improvements.
+</requirements>
+
+<output_format>
+Return a technical report with clearly labeled sections.
+</output_format>
+```
+
+
+#### 2.2 Claude 4 / Claude 4.5 / Claude 4.6
+
+##### Prompt style
+- Explicit task definitions.
+- Clear instructions regarding actions versus recommendations.
+- Context explaining the purpose of requirements.
+- Tool-use instructions for agentic execution.
+- Extended or adaptive thinking on supported variants.
+- Avoid unnecessary emphasis and repetitive instructions.
+
+##### Recommended structure
+
+```xml
+<objective>
+<desired outcome>
+</objective>
+
+<context>
+<project background>
+</context>
+
+<instructions>
+<required actions>
+</instructions>
+
+<constraints>
+<scope and limitations>
+</constraints>
+
+<tools>
+<available tools and conditions for using them>
+</tools>
+
+<verification>
+<criteria for evaluating the completed work>
+</verification>
+
+<deliverables>
+<expected outputs>
+</deliverables>
+```
+
+##### Agentic coding example
+
+```xml
+<objective>
+Fix the authentication bug in the existing application.
+</objective>
+
+<context>
+Users are unexpectedly logged out when their access token
+expires because token refresh requests sometimes fail.
+</context>
+
+<instructions>
+- Inspect the relevant authentication code.
+- Identify the root cause.
+- Implement the necessary fix.
+- Run the relevant tests.
+</instructions>
+
+<constraints>
+- Preserve the existing authentication architecture.
+- Avoid unrelated refactoring.
+- Do not weaken security controls.
+</constraints>
+
+<verification>
+Confirm that expired access tokens can be refreshed
+without interrupting valid user sessions.
+</verification>
+
+<deliverables>
+- Code changes.
+- Root cause explanation.
+- Test results.
+- Remaining limitations.
+</deliverables>
+```
+
+
+#### 2.3 Claude Opus 5 / Opus 5.5
+
+##### Prompt style
+- High-complexity and outcome-oriented tasks.
+- Suitable for architecture design and complex engineering.
+- Native thinking capabilities.
+- Strong task autonomy within defined boundaries.
+- Avoid unnecessary verification loops.
+- Avoid prescribing every implementation step.
+
+##### Recommended structure
+
+```xml
+<mission>
+<overall objective>
+</mission>
+
+<context>
+<relevant information>
+</context>
+
+<requirements>
+<what the completed result must contain>
+</requirements>
+
+<boundaries>
+<allowed and prohibited changes>
+</boundaries>
+
+<acceptance_criteria>
+<conditions for successful completion>
+</acceptance_criteria>
+
+<deliverables>
+<final artifacts>
+</deliverables>
+```
+
+##### Example
+
+```xml
+<mission>
+Design a fault-tolerant distributed payment system.
+</mission>
+
+<context>
+The system processes thousands of transactions per second
+across multiple geographical regions.
+</context>
+
+<requirements>
+- Idempotent payment operations.
+- Event-driven processing.
+- Recovery from partial failures.
+- Prevention of duplicate payments.
+- Appropriate transaction consistency.
+</requirements>
+
+<boundaries>
+- Do not assume exactly-once network delivery.
+- Identify architectural trade-offs.
+- Clearly distinguish assumptions from established facts.
+</boundaries>
+
+<acceptance_criteria>
+The architecture explains how duplicate charges,
+service failures, and network failures are handled.
+</acceptance_criteria>
+
+<deliverables>
+Architecture diagram, component descriptions,
+failure scenarios, and implementation recommendations.
+</deliverables>
+```
+
+
+#### 2.4 Claude Sonnet 5 / Sonnet 5.5
+
+##### Prompt style
+- Practical software engineering and professional workflows.
+- Specific requirements with manageable task scope.
+- Clear distinction between analysis and execution.
+- Explicit deliverables.
+- Adaptable reasoning effort on supported models.
+- Avoid unnecessary expansion beyond the requested task.
+
+##### Recommended structure
+
+```xml
+<task>
+<specific task>
+</task>
+
+<context>
+<relevant background>
+</context>
+
+<requirements>
+<functional requirements>
+</requirements>
+
+<scope>
+<allowed changes>
+</scope>
+
+<output>
+<expected deliverables>
+</output>
+```
+
+##### Example
+
+```xml
+<task>
+Implement pagination for an existing REST API.
+</task>
+
+<context>
+The backend uses Django REST Framework.
+The current endpoint returns all database records.
+</context>
+
+<requirements>
+- Support configurable page sizes.
+- Preserve existing filter functionality.
+- Include pagination metadata.
+</requirements>
+
+<scope>
+Modify only the relevant endpoint and its tests.
+</scope>
+
+<output>
+Updated code, tests, and a concise implementation summary.
+</output>
+```
+
+
+#### 2.5 Claude Haiku 4.5 / Haiku 5.5
+
+##### Prompt style
+- Concise and focused instructions.
+- Suitable for high-volume and latency-sensitive tasks.
+- Clearly defined classification labels.
+- Explicit output formats.
+- Small numbers of representative examples when needed.
+
+##### Recommended structure
+
+```xml
+<task>
+<simple task description>
+</task>
+
+<rules>
+- <rule 1>
+- <rule 2>
+</rules>
+
+<input>
+<input data>
+</input>
+
+<output_format>
+<required format>
+</output_format>
+```
+
+##### Example
+
+```xml
+<task>
+Classify the following customer support ticket.
+</task>
+
+<rules>
+Use exactly one of the following categories:
+- Billing
+- Technical
+- Account
+- Shipping
+- Other
+
+Return only the category name.
+</rules>
+
+<input>
+My credit card was charged twice for the same order.
+</input>
+```
+
+##### Expected output
+
+```text
+Billing
+```
+
+
+#### 2.6 Claude Fable 5.2 / Mythos 5.2
+
+##### Prompt style
+- Complex reasoning and long-duration workflows.
+- Outcome-oriented task delegation.
+- Explicit permission and approval boundaries.
+- Clear completion criteria.
+- Progress reporting for substantial tasks.
+- Avoid unnecessary procedural instructions.
+
+##### Recommended structure
+
+```xml
+<mission>
+<overall project objective>
+</mission>
+
+<context>
+<project state, background, and dependencies>
+</context>
+
+<scope>
+<authorized work>
+</scope>
+
+<permissions>
+<allowed actions and actions requiring approval>
+</permissions>
+
+<requirements>
+<functional and non-functional requirements>
+</requirements>
+
+<success_criteria>
+<conditions for completing the mission>
+</success_criteria>
+
+<reporting>
+<progress and final reporting requirements>
+</reporting>
+```
+
+##### Example
+
+```xml
+<mission>
+Migrate an existing monolithic backend into a modular
+service architecture.
+</mission>
+
+<context>
+The application currently uses Django, PostgreSQL,
+Redis, and a background task queue.
+</context>
+
+<scope>
+Analyze dependencies, define module boundaries,
+and implement approved migration stages.
+</scope>
+
+<permissions>
+- Inspect the existing codebase.
+- Create and modify local implementation files.
+- Run local tests.
+- Obtain approval before destructive database changes
+  or production deployment.
+</permissions>
+
+<requirements>
+- Preserve existing business behavior.
+- Maintain backward compatibility.
+- Minimize operational downtime.
+</requirements>
+
+<success_criteria>
+Each approved migration stage passes its relevant tests
+and has a documented rollback strategy.
+</success_criteria>
+
+<reporting>
+Report completed stages, blocked tasks, actual test
+results, and unresolved risks.
+</reporting>
 ```
 ### 4. Gemini (Google)
 #### Prompt style
@@ -537,6 +1218,620 @@ Output format:
 ### Response:
 
 ```
+### 6. DeepSeek-V3 (DeepSeek)
+
+#### Prompt style
+- Direct and instruction-driven
+- Clearly defined tasks and constraints
+- Suitable for programming, mathematical tasks, and general Q&A
+- Supports structured output and few-shot prompting
+
+#### Recommended structure
+
+```text
+Role:
+<role description>
+
+Task:
+<clear task description>
+
+Input:
+<input data>
+
+Requirements:
+- <requirement 1>
+- <requirement 2>
+
+Output format:
+<expected output format>
+```
+
+#### Example
+
+```text
+Role:
+You are an experienced C++ developer.
+
+Task:
+Optimize the provided algorithm.
+
+Requirements:
+- Minimize time complexity.
+- Explain the algorithm.
+- Analyze time and space complexity.
+
+Input:
+<source code>
+
+Output:
+Optimized C++ code and complexity analysis.
+```
+
+
+### 7. DeepSeek-R1 (DeepSeek)
+
+#### Prompt style
+- Reasoning-oriented
+- Suitable for mathematics, coding, and logical problems
+- Direct and unambiguous instructions
+- Start with zero-shot prompting
+- Clearly specify the expected final answer
+- Avoid unnecessary instructions that prescribe every reasoning step
+
+#### Recommended structure
+
+```text
+Problem:
+<problem description>
+
+Given:
+<available information>
+
+Constraints:
+<problem constraints>
+
+Goal:
+<expected result>
+
+Output:
+<final answer and verifiable explanation>
+```
+
+#### Example
+
+```text
+Problem:
+Find the longest increasing subsequence of an array.
+
+Given:
+[10, 9, 2, 5, 3, 7, 101, 18]
+
+Constraints:
+- Time complexity must be O(n log n).
+- Use Python.
+
+Output:
+- Algorithm explanation
+- Implementation
+- Time and space complexity
+- Final result
+```
+
+
+### 8. Mistral / Mixtral (Mistral AI)
+
+#### Prompt style
+- Concise and structured
+- Instruction-oriented
+- Clearly separates tasks from input data
+- Benefits from explicit output requirements
+- Chat formatting depends on the model version
+
+#### Recommended structure
+
+```text
+Task:
+<task description>
+
+Input:
+<input data>
+
+Constraints:
+- <constraint 1>
+- <constraint 2>
+
+Expected output:
+<output format>
+```
+
+#### Native chat template (Mistral-7B-Instruct-v0.1)
+
+```text
+<s>[INST]
+<instruction>
+
+<input data>
+[/INST]
+```
+
+#### Example
+
+```text
+<s>[INST]
+Summarize the following article in three bullet points.
+
+Requirements:
+- Preserve factual information.
+- Avoid personal opinions.
+- Keep each bullet point under 30 words.
+
+Article:
+<article content>
+[/INST]
+```
+
+
+### 9. Qwen / Qwen2.5 / Qwen3 (Alibaba)
+
+#### Prompt style
+- Structured instructions
+- Suitable for multilingual tasks
+- Supports coding and mathematical reasoning
+- Supports few-shot examples
+- Some variants provide dedicated thinking modes
+
+#### Recommended structure
+
+```text
+Role:
+<role description>
+
+Objective:
+<task objective>
+
+Context:
+<background information>
+
+Input:
+<input data>
+
+Requirements:
+- <requirement 1>
+- <requirement 2>
+
+Output format:
+<format>
+
+Language:
+<target language>
+```
+
+#### Native chat template (Qwen2-Instruct)
+
+```text
+<|im_start|>system
+<system instruction><|im_end|>
+<|im_start|>user
+<user instruction><|im_end|>
+<|im_start|>assistant
+```
+
+#### Example
+
+```text
+Role:
+You are a multilingual technical translator.
+
+Task:
+Translate the following software documentation into Chinese.
+
+Requirements:
+- Preserve technical terminology.
+- Preserve Markdown formatting.
+- Do not translate source code.
+- Maintain the original meaning.
+
+Input:
+<documentation>
+```
+
+
+### 10. Gemma / Gemma-2 / Gemma-3 (Google)
+
+#### Prompt style
+- Clear and concise instructions
+- Explicit task descriptions
+- Clearly separated examples and input data
+- Avoid unsupported assumptions
+- Suitable for lightweight and locally deployed applications
+
+#### Recommended structure
+
+```text
+Instruction:
+<task description>
+
+Context:
+<background information>
+
+Example:
+<optional demonstration>
+
+Input:
+<input data>
+
+Expected response:
+<output requirements>
+```
+
+#### Native chat template (Gemma-2-IT)
+
+```text
+<start_of_turn>user
+<instruction>
+
+<input data><end_of_turn>
+<start_of_turn>model
+```
+
+#### Example
+
+```text
+Instruction:
+Classify the following customer feedback.
+
+Categories:
+- Positive
+- Negative
+- Neutral
+
+Input:
+"The delivery was fast, but the product was damaged."
+
+Expected response:
+Return exactly one category.
+```
+
+
+### 11. Phi-3 / Phi-4 (Microsoft)
+
+#### Prompt style
+- Direct and task-specific
+- Suitable for small-model deployments
+- Explicit constraints and well-defined instructions
+- Benefits from carefully selected examples
+- Avoid unnecessarily complicated prompts
+
+#### Recommended structure
+
+```text
+Task:
+<task description>
+
+Input:
+<input data>
+
+Rules:
+- <rule 1>
+- <rule 2>
+
+Example:
+Input: <example input>
+Output: <example output>
+
+Response:
+<expected output format>
+```
+
+#### Native chat template (Phi-3-Instruct)
+
+```text
+<|system|>
+<system instruction><|end|>
+<|user|>
+<user instruction><|end|>
+<|assistant|>
+```
+
+#### Example
+
+```text
+Task:
+Extract information from a customer support ticket.
+
+Required fields:
+- Customer ID
+- Product name
+- Issue category
+
+Input:
+<customer support ticket>
+
+Output:
+Return valid JSON.
+```
+
+
+### 12. Grok (xAI)
+
+#### Prompt style
+- Direct and conversational
+- Task-oriented instructions
+- Explicit factual requirements
+- Can use external tools when supported by the application
+
+#### Recommended structure
+
+```text
+Task:
+<task description>
+
+Context:
+<background information>
+
+Requirements:
+- <requirement 1>
+- <requirement 2>
+
+Tools:
+<available tools, if any>
+
+Output:
+<expected response format>
+```
+
+#### Example
+
+```text
+Task:
+Analyze recent developments in artificial intelligence.
+
+Requirements:
+- Separate established facts from opinions.
+- Include publication dates.
+- Cite reliable sources.
+- Identify contradictory information.
+
+Use web search if available.
+
+Output:
+Structured technical summary.
+```
+
+
+### 13. Command R / Command R+ (Cohere)
+
+#### Prompt style
+- Retrieval-oriented
+- Suitable for enterprise RAG applications
+- Document-grounded question answering
+- Explicit citation requirements
+- Supports tool-assisted workflows in compatible deployments
+
+#### Recommended structure
+
+```text
+Task:
+Answer the user's question using the provided documents.
+
+Documents:
+<retrieved documents>
+
+Question:
+<user question>
+
+Requirements:
+- Use only the supplied documents.
+- Cite supporting document IDs.
+- Do not invent missing information.
+- State when evidence is insufficient.
+
+Output:
+Answer:
+<answer>
+
+Sources:
+<document IDs>
+```
+
+#### Example
+
+```text
+Documents:
+
+[Document 1]
+The company offers a 30-day return policy.
+
+[Document 2]
+Opened products are eligible for a 50% refund.
+
+Question:
+Can an opened product be returned after 15 days?
+
+Requirements:
+Answer using only the supplied documents.
+Cite the relevant document IDs.
+```
+
+#### Expected output
+
+```text
+Answer:
+Yes. The product is within the 30-day return period
+and is eligible for a 50% refund.
+
+Sources:
+Document 1, Document 2.
+```
+
+
+### 14. GPT-2 (OpenAI)
+
+#### Prompt style
+- Text-completion-oriented
+- Base GPT-2 is not instruction-tuned
+- Strongly dependent on demonstrated text patterns
+- Few-shot examples can establish the desired format
+- Prompts should encourage continuation of existing patterns
+
+#### Recommended structure
+
+```text
+Q: <example question 1>
+A: <example answer 1>
+
+Q: <example question 2>
+A: <example answer 2>
+
+Q: <new question>
+A:
+```
+
+#### Example
+
+```text
+English: Hello
+French: Bonjour
+
+English: Good morning
+French: Bonjour
+
+English: Thank you
+French:
+```
+
+#### Explanation
+
+Unlike modern instruction-tuned chat models, base GPT-2
+primarily performs autoregressive text completion.
+
+Instead of explicitly understanding an instruction such
+as "Translate this sentence," demonstrations can establish
+a text pattern that the model attempts to continue.
+
+For fine-tuned GPT-2 models, inference prompts should
+generally match the formatting used during fine-tuning.
+
+
+### 15. Zephyr (Hugging Face H4)
+
+#### Prompt style
+- Conversational instructions
+- Explicit separation of message roles
+- Suitable for assistant-style tasks
+- Uses model-specific chat control tokens
+
+#### Recommended structure
+
+```text
+<|system|>
+<system instruction></s>
+<|user|>
+<user instruction></s>
+<|assistant|>
+```
+
+#### Example
+
+```text
+<|system|>
+You are a computer science tutor.
+Explain concepts using concise examples.</s>
+<|user|>
+What is the difference between a stack and a queue?</s>
+<|assistant|>
+```
+
+
+### 16. T5 / FLAN-T5 (Google)
+
+#### Prompt style
+- Text-to-text transformation
+- Task-specific prefixes for original T5
+- Natural-language instructions for FLAN-T5
+- Suitable for translation, summarization, and classification
+- Does not require a conversational format
+
+#### Recommended structure (T5)
+
+```text
+<task prefix>: <input text>
+```
+
+#### Summarization example
+
+```text
+summarize: <document content>
+```
+
+#### Translation example
+
+```text
+translate English to German: How are you?
+```
+
+#### Recommended structure (FLAN-T5)
+
+```text
+<instruction>
+
+<input data>
+```
+
+#### Example
+
+```text
+Determine whether the following sentence expresses
+positive or negative sentiment.
+
+Sentence: The product works perfectly.
+
+Answer:
+```
+
+
+### 17. BERT / RoBERTa (Encoder-Based Models)
+
+#### Prompt style
+- Not general-purpose generative chat models
+- Suitable for masked language modeling
+- Suitable for classification and information extraction
+- Task-specific models typically require task-specific heads
+
+#### Recommended structure (BERT masked language modeling)
+
+```text
+<sentence containing [MASK]>
+```
+
+#### Example
+
+```text
+The capital of France is [MASK].
+```
+
+#### Expected prediction
+
+```text
+Paris
+```
+
+#### Recommended structure (RoBERTa masked language modeling)
+
+```text
+The capital of France is <mask>.
+```
+
+#### Explanation
+
+Unlike autoregressive models such as GPT, BERT uses
+bidirectional context to predict masked tokens.
+
+BERT and RoBERTa do not normally generate arbitrary
+long-form responses from natural-language instructions.
+Their input format depends on the specific task and
+fine-tuned checkpoint.
+
 ## How Prompt Engineering Works
 ### 1. Create an Adequate Prompt
 - This first step focuses on designing a clear, effective initial prompt — the foundation of all subsequent refinement.
