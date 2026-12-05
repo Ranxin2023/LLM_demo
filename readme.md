@@ -152,119 +152,639 @@
     - Claude Sonnet → LLM
     - Claude.ai → AI application
 
+
 ## 2. Basic Concepts
-### 2.1 Token
-- **Definition**: A token is the smallest unit of text the model processes — usually a word, subword, or symbol.
-- **For Example**:
-    - “I love cats” → `[I] [love] [cats]` (word-level tokenization)
-    - “unbelievable” → `[un] [believ] [able]` (subword tokenization)
+
+### 2.1 Token & Tokenization
+
+#### Token
+- **Definition**:
+    - A token is a unit of text processed by a language model, usually a word, subword, character, or symbol.
+- **Examples**:
+    - "I love cats" → [I] [love] [cats]
+    - "unbelievable" → [un] [believ] [able]
 - **Why it matters**:
-    - The model’s input and output lengths are measured in tokens, not characters or words.
-    - LLM pricing, context length, and speed all depend on token count.
-### 2.2 Parameters
-- **Definition**: The parameters are the weights inside the neural network that the model learns during training.
-They define how the model transforms input tokens into contextual representations.
-- **Example**:
-    - GPT-3 → 175 billion parameters
-    - BERT → 340 million parameters
-    - More parameters → greater capacity to model complex relationships.
+    - Input and output lengths are measured in tokens.
+    - LLM pricing, context window, and computational cost depend on token count.
+
+#### Tokenization
+- Tokenization is the process of converting raw text into tokens and mapping them to numerical IDs.
+- **Common tokenization algorithms**:
+    - Byte Pair Encoding (BPE)
+    - WordPiece
+    - Unigram
+- **Pipeline**:
+
+```text
+Raw Text
+    ↓
+Tokenizer
+    ↓
+Tokens
+    ↓
+Token IDs
+    ↓
+Embedding Layer
+```
+
+#### Vocabulary
+- A vocabulary is the complete set of tokens recognized by a tokenizer.
+- Each token is associated with a unique numerical ID.
+- Vocabulary size influences the size of the embedding layer and output layer.
+
+#### Special Tokens
+- Special tokens represent structural information rather than ordinary text.
+- **Common examples**:
+    - BOS: Beginning of Sequence
+    - EOS: End of Sequence
+    - PAD: Padding
+    - MASK: Masked Token
+    - UNK: Unknown Token
+- Different models use different special tokens.
+
+
+### 2.2 Parameters & Hyperparameters
+
+#### Parameters
+- Parameters are internal numerical values learned during model training.
+- They determine how the model transforms inputs into outputs.
+- **Examples**:
+    - GPT-3: 175 billion parameters
+    - BERT Large: 340 million parameters
+
+#### Weights & Biases
+- **Weights**:
+    - Determine the strength and influence of input features.
+- **Biases**:
+    - Adjust the output of a neural network layer.
+
+$$
+y=f(Wx+b)
+$$
+
+- W: Weights
+- x: Input
+- b: Bias
+- f: Activation Function
+
+#### Hyperparameters
+- Hyperparameters are external configurations that control model training or inference.
+- They are not ordinary model parameters learned through training.
+- **Examples**:
+    - Learning Rate
+    - Batch Size
+    - Number of Layers
+    - Hidden Dimension
+    - Temperature
+    - Top-K
+    - Top-P
+
+#### Parameters vs. Hyperparameters
+
+| Aspect | Parameters | Hyperparameters |
+|---|---|---|
+| Source | Learned during training | Configured externally |
+| Examples | Weights, Biases | Learning Rate, Batch Size |
+| Purpose | Represent learned patterns | Control model behavior |
+| Updated by optimizer | Yes, if trainable | Normally no |
+
+
 ### 2.3 Embeddings
-- **Definition**: 
-    - **Embeddings** are high-dimensional vector representations of words, sentences, or documents that capture **semantic meaning**.
-    - Words with similar meanings (e.g., “happy” and “joyful”) are close together in embedding space.
-- **Used for**:
-    - Semantic search
-    - Text similarity
-    - Retrieval-Augmented Generation (RAG)
+
+#### Embedding
+- Embeddings are high-dimensional numerical vector representations of tokens, sentences, documents, or other data.
+- They can capture semantic and contextual relationships.
+- **Applications**:
+    - Semantic Search
+    - RAG
+    - Text Classification
+    - Recommendation Systems
+
+#### Embedding Space
+- An embedding space is a multidimensional vector space where embeddings are represented.
+- Semantically similar content tends to be located close together.
+
+```text
+King  ─── Queen
+
+Man   ─── Woman
+
+
+Cat   ─── Dog
+```
+
+#### Similarity Measurements
+- Used to measure relationships between embedding vectors.
+- **Common methods**:
+    - Cosine Similarity
+    - Dot Product
+    - Euclidean Distance
+
+##### Cosine Similarity
+
+$$
+\cos(\theta)=\frac{A\cdot B}{||A||||B||}
+$$
+
+- Measures the similarity of vector directions.
+- Values range from -1 to 1.
+
+#### Positional Encoding
+- Attention alone does not inherently encode token order.
+- Positional encoding provides information about token positions.
+- **Common approaches**:
+    - Sinusoidal Positional Encoding
+    - Learned Positional Embeddings
+    - Rotary Position Embedding (RoPE)
+
 
 ### 2.4 Transformer Architecture
-- **Definition**:
-    - The **Transformer** is the backbone of modern LLMs. It uses self-attention to model relationships between all tokens in a sequence simultaneously.
-- **Key Components**:
-    - **Encoder**: Reads and understands context (used in BERT, T5).
-    - **Decoder**: Generates text autoregressively (used in GPT).
-    - **Encoder-Decoder**: Both read and generate (used in T5, BART).
-### 2.5 Fine-Tuning
-- **Definition**:
-    - Fine-tuning is the process of **adapting a pre-trained model** (e.g., GPT or BERT) to a specific domain or task by continuing its training on a smaller, focused dataset.
+
+#### Transformer
+- The Transformer is the foundational architecture of most modern LLMs.
+- It uses attention mechanisms to capture relationships between tokens.
+
+#### Encoder & Decoder
+- **Encoder-only**:
+    - Mainly used for language understanding.
+    - Example: BERT.
+- **Decoder-only**:
+    - Mainly used for autoregressive text generation.
+    - Examples: GPT, Llama.
+- **Encoder-Decoder**:
+    - Used for sequence-to-sequence tasks.
+    - Examples: T5, BART.
+
+#### Attention Mechanism
+- Attention allows the model to assign different importance to different input representations.
+- **Three major components**:
+    - Query (Q): What information am I looking for?
+    - Key (K): What information is available for matching?
+    - Value (V): What information can be retrieved?
+
+$$
+Attention(Q,K,V)=softmax(\frac{QK^T}{\sqrt{d_k}})V
+$$
+
+#### Self-Attention
+- Self-attention allows tokens to attend to other permitted tokens within the same sequence.
+- It helps capture contextual relationships between words.
+
+#### Hidden States
+- Hidden states are intermediate numerical representations produced by neural network layers.
+- Each Transformer layer transforms the hidden states from the previous layer.
+- They encode contextual information about tokens.
+
+
+### 2.5 Model Output & Probability
+
+#### Logits
+- Logits are raw, unnormalized scores produced by a model.
+- An autoregressive LLM produces a logit for each token in its vocabulary when predicting the next token.
+
+#### Softmax
+- Softmax converts logits into a probability distribution.
+- All resulting probabilities sum to 1.
+
+$$
+P_i=\frac{e^{z_i}}{\sum_j e^{z_j}}
+$$
+
+- **Example**:
+
+| Token | Logit | Probability |
+|---|---:|---:|
+| Cat | 3.0 | 66.5% |
+| Dog | 2.0 | 24.5% |
+| Bird | 1.0 | 9.0% |
+
+#### Temperature
+- Temperature controls the randomness of token sampling.
+
+$$
+P_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}}
+$$
+
+- Lower temperature:
+    - More focused probability distribution.
+- Higher temperature:
+    - More diverse probability distribution.
+
+#### Top-K Sampling
+- Restricts token sampling to the K most probable tokens.
+
+#### Top-P Sampling
+- Restricts token sampling to the smallest set of highest-probability tokens whose cumulative probability reaches P.
+
+#### Output Generation Pipeline
+
+```text
+Hidden States
+    ↓
+Output Layer
+    ↓
+Logits
+    ↓
+Temperature Scaling
+    ↓
+Softmax
+    ↓
+Top-K / Top-P Filtering (Optional)
+    ↓
+Token Selection
+```
+
+
+### 2.6 Model Training
+
+#### Pre-training
+- The initial training stage in which a model learns general language patterns from large datasets.
+- **Common objectives**:
+    - Autoregressive Language Modeling
+    - Masked Language Modeling
+    - Denoising Objectives
+
+#### Post-training
+- Additional training performed after pre-training to improve model capabilities and behavior.
+- **Common techniques**:
+    - Supervised Fine-Tuning (SFT)
+    - Reinforcement Learning from Human Feedback (RLHF)
+    - Direct Preference Optimization (DPO)
 - **Purpose**:
-    - Improves model performance for specific goals like sentiment analysis, summarization, or domain adaptation (e.g., legal or medical texts).
-### 2.6 Perplexity
-- **Definition**:
-    - Perplexity measures **how well a language model predicts text**.
-    - It’s the exponential of the average negative log-likelihood of the predicted tokens.
-- **Formula**:
-    - Perplexity=e^Loss
-- **Interpretation**:
-    - Low perplexity → confident and accurate predictions.
-    - High perplexity → model is “surprised” by the actual text.
-### 2.7 Accuracy
-- **Definition**:
-    - The proportion of correct predictions out of all predictions.
-    - Often used in classification tasks (e.g., sentiment analysis).
-- **Formula**:
+    - Improve instruction following.
+    - Improve reasoning capabilities.
+    - Align model behavior with human preferences.
 
-### 2.8 F1 Score
-- **Definition**:
-    - Combines **precision** and **recall** into a single metric for evaluating classification performance.
-    - Useful when data is imbalanced.
-- **Formula**:
-    - F1=2×(Precision*Recall)/(Precision+Recall)
-    - ​
-### 2.9 Recall
-- **Definition**:
-    - Recall measures how well the model identifies all relevant instances from the data.
-    - It’s the proportion of actual positives that the model correctly predicts as positive.
-- **Formula**:
-    - Recall=(True Positives + False Negatives)/True Positives​
-- 
-### 2.10 BLEU (Bilingual Evaluation Understudy)
-- **Definition**:
-    - BLEU is a **text generation quality metric**, originally for machine translation.
-    - It measures **n-gram overlap** between model-generated text and reference text.
-- **Interpretation**:
-    - BLEU = 1 (or 100) → perfect match with reference.
-    - BLEU ≈ 0 → little to no overlap.
-- **Used for**:
-    - Translation, summarization, dialogue systems.
-- **Diagram of BLEU**:
-- ![BlEU Workflow](images/BLEU_workflow.png)
+#### Fine-Tuning
+- Fine-tuning adapts a pre-trained model to a specific task or domain through additional training.
+- **Common approaches**:
+    - Full Fine-Tuning
+    - Parameter-Efficient Fine-Tuning (PEFT)
+    - LoRA
+    - QLoRA
+    - Adapter Tuning
 
-### 2.11 ROUGE
-- **Definition**:
-    - ROUGE (Recall-Oriented Understudy for Gisting Evaluation) evaluates **how much of the reference text is captured** in the generated text.
-- **Types**:
-    - ROUGE-1 → unigram overlap
-    - ROUGE-2 → bigram overlap
-    - ROUGE-L → longest common subsequence
-- **Used for**:
-    - Summarization and paraphrasing evaluation.
-### 2.12 Prompt
-- **Definition**:
-    - A **prompt** is the input text or instruction given to the LLM to guide its output.
-    - The quality and structure of the prompt significantly affect model performance.
-- **Example**:
-    - “Explain quantum computing in simple terms.”
-    - “Translate this to French: Hello, how are you?”
-### 2.13 Hyperparameters
-- **Definition**:
-    - These are **tunable settings** that control how a model learns or generates text.
-    - They are not learned from data but set manually before training or inference.
-    - **Examples**:
-        - Learning rate
-        - Batch size
-        - Temperature
-        - Top-k / Top-p sampling
-        - Max tokens
-### 2.14 Context Window
-- **Defintion**:
-    - The **maximum number of tokens** a model can process at once.
-    - Determines how much prior conversation or text the model can “remember.”
-- **Example**:
-    - GPT-3: 4K tokens
-    - GPT-4-turbo: 128K tokens
-    - Claude 3: up to 200K tokens
-### 2.15 Embedding Space & Similarity
+#### Loss Function
+- A loss function measures the error between model predictions and expected outputs.
+- Training attempts to minimize the loss.
+- Cross-Entropy Loss is commonly used in language modeling.
+
+$$
+L=-\sum_i y_i\log(p_i)
+$$
+
+#### Gradient Descent
+- An optimization technique that updates model parameters to minimize the loss.
+
+$$
+\theta_{new}=\theta_{old}-\eta\nabla_\theta L
+$$
+
+- θ: Model Parameters
+- η: Learning Rate
+- L: Loss Function
+
+#### Backpropagation
+- Backpropagation calculates gradients of the loss with respect to model parameters.
+- An optimizer uses these gradients to update trainable parameters.
+
+#### Training Pipeline
+
+```text
+Training Data
+    ↓
+Tokenization
+    ↓
+Forward Pass
+    ↓
+Calculate Loss
+    ↓
+Backpropagation
+    ↓
+Optimizer
+    ↓
+Update Parameters
+    ↓
+Repeat
+```
+
+
+### 2.7 Model Types
+
+#### Foundation Model
+- A model trained on broad datasets that can be adapted to many downstream tasks.
+- Foundation models can be adapted through prompting, fine-tuning, and other techniques.
+
+#### Base Model
+- A model primarily trained using general language modeling objectives.
+- Typically designed to predict or complete text.
+
+#### Instruct Model
+- A model further trained to understand and follow human instructions.
+- Better suited for conversational applications and question answering.
+
+#### Base Model vs. Instruct Model
+
+| Aspect | Base Model | Instruct Model |
+|---|---|---|
+| Objective | Text Prediction | Instruction Following |
+| Training | Primarily Pre-training | Pre-training + Post-training |
+| Typical Use | Model Adaptation | Chatbot, Assistant |
+| Example | Llama 3 Base | Llama 3 Instruct |
+
+
+### 2.8 Inference & Text Generation
+
+#### Inference
+- Inference is the process of using a trained model to generate predictions or responses.
+- Unlike training, inference normally does not update model parameters.
+
+#### Autoregressive Generation
+- Generates output one token at a time.
+- Each generated token becomes part of the context for predicting the next token.
+
+```text
+The
+The cat
+The cat is
+The cat is sleeping
+The cat is sleeping.
+```
+
+#### Decoding Strategies
+- Determine how output tokens are selected from the predicted probability distribution.
+- **Common strategies**:
+    - Greedy Decoding
+    - Beam Search
+    - Temperature Sampling
+    - Top-K Sampling
+    - Top-P Sampling
+
+#### KV Cache (Key-Value Cache)
+- Stores previously computed Key and Value tensors during autoregressive generation.
+- Avoids repeatedly calculating these tensors for previous tokens.
+- **Advantages**:
+    - Reduces redundant computation.
+    - Improves inference speed.
+- **Trade-off**:
+    - Requires additional memory.
+
+#### Prefill & Decode
+- Autoregressive LLM inference generally consists of two phases.
+
+##### Prefill
+- Processes the input prompt.
+- Computes the initial KV Cache.
+- Produces logits for selecting the first output token.
+
+##### Decode
+- Generates subsequent output tokens sequentially.
+- Reuses the KV Cache.
+
+#### Inference Pipeline
+
+```text
+User Prompt
+    ↓
+Tokenization
+    ↓
+Prefill
+    ↓
+Initialize KV Cache
+    ↓
+Select First Token
+    ↓
+Decode Subsequent Tokens
+    ↓
+Stopping Condition
+    ↓
+Final Response
+```
+
+
+### 2.9 Prompt & Context
+
+#### Prompt
+- A prompt is the input text or instruction provided to an LLM.
+- **Examples**:
+    - Explain quantum computing.
+    - Translate this sentence into French.
+
+#### Context Window
+- The maximum number of tokens a model can process within its supported context.
+- Determines how much input and generated context can be handled.
+
+#### Prompt Engineering
+- The process of designing and optimizing prompts to guide model behavior.
+- **Common techniques**:
+    - Zero-Shot Prompting
+    - Few-Shot Prompting
+    - Chain-of-Thought Prompting
+    - Role Prompting
+
+#### Context Engineering
+- The process of selecting, organizing, and managing information supplied to an LLM.
+- **Common components**:
+    - System Instructions
+    - User Query
+    - Conversation History
+    - Retrieved Documents
+    - Tool Definitions
+    - Tool Results
+    - Memory
+
+#### Prompt Engineering vs. Context Engineering
+
+| Aspect | Prompt Engineering | Context Engineering |
+|---|---|---|
+| Focus | Instructions | Overall Information |
+| Scope | Prompt Design | Entire Model Context |
+| Examples | Few-Shot Prompting | RAG, Memory, Tool Results |
+
+
+### 2.10 Evaluation Metrics
+
+#### Perplexity
+- Measures how well a language model predicts a sequence.
+- It is the exponential of the average negative log-likelihood.
+
+$$
+PPL=e^{Loss}
+$$
+
+- Lower perplexity indicates better predictive performance on the evaluated data.
+
+#### Accuracy
+- Measures the proportion of correct predictions.
+
+$$
+Accuracy=\frac{TP+TN}{TP+TN+FP+FN}
+$$
+
+#### Precision
+- Measures the proportion of predicted positives that are actually positive.
+
+$$
+Precision=\frac{TP}{TP+FP}
+$$
+
+#### Recall
+- Measures the proportion of actual positives correctly identified.
+
+$$
+Recall=\frac{TP}{TP+FN}
+$$
+
+#### F1 Score
+- The harmonic mean of Precision and Recall.
+
+$$
+F1=2\times\frac{Precision\times Recall}{Precision+Recall}
+$$
+
+#### BLEU (Bilingual Evaluation Understudy)
+- Measures n-gram overlap between generated text and reference text, with a brevity penalty.
+- Commonly used for machine translation evaluation.
+
+#### ROUGE (Recall-Oriented Understudy for Gisting Evaluation)
+- Measures textual overlap between generated text and reference text.
+- Commonly used for summarization evaluation.
+- **Common variants**:
+    - ROUGE-1: Unigram Overlap
+    - ROUGE-2: Bigram Overlap
+    - ROUGE-L: Longest Common Subsequence
+
+#### Summary
+
+| Metric | Purpose | Desired Value |
+|---|---|---|
+| Perplexity | Predictive Performance | Lower |
+| Accuracy | Overall Correctness | Higher |
+| Precision | Positive Prediction Quality | Higher |
+| Recall | Positive Instance Coverage | Higher |
+| F1 Score | Balance Precision and Recall | Higher |
+| BLEU | Translation Similarity | Higher |
+| ROUGE | Text Overlap | Higher |
+
+
+### 2.11 Inference Performance
+
+#### Latency
+- Measures the time required to process a request.
+- Commonly measured in milliseconds or seconds.
+
+#### Throughput
+- Measures how much work a system completes within a given period.
+- **Common measurements**:
+    - Requests per Second
+    - Tokens per Second
+
+#### TTFT (Time to First Token)
+- Measures the time between submitting a request and receiving the first generated token.
+- Influenced by:
+    - Prompt Length
+    - Model Size
+    - Hardware Performance
+    - Request Queuing
+    - Prefill Computation
+
+#### TPS (Tokens per Second)
+- Measures the number of tokens processed or generated per second.
+- **Output TPS**:
+    - Measures token generation speed.
+- **Aggregate TPS**:
+    - Measures total token throughput across requests.
+
+#### TPOT (Time per Output Token)
+- Measures the average time required to generate each subsequent output token after the first token.
+- Lower TPOT generally means faster text generation.
+
+#### Summary
+
+| Metric | Measures | Desired Value |
+|---|---|---|
+| Latency | Response Time | Lower |
+| Throughput | System Capacity | Higher |
+| TTFT | Initial Response Speed | Lower |
+| TPS | Token Processing Speed | Higher |
+| TPOT | Time per Generated Token | Lower |
+
+
+### 2.12 Model Limitations
+
+#### Hallucination
+- Occurs when an LLM generates fabricated or unsupported information.
+- **Examples**:
+    - Invented Citations
+    - Nonexistent API Methods
+    - Unsupported Facts
+- **Mitigation Techniques**:
+    - RAG
+    - Grounding
+    - Tool Calling
+    - Output Verification
+
+#### Knowledge Cutoff
+- Refers to the approximate time boundary of a model's training knowledge.
+- The model may not know about more recent events.
+- RAG and external tools can provide updated information.
+
+#### Catastrophic Forgetting
+- Occurs when learning new tasks causes a model to lose previously learned capabilities.
+- Can occur during fine-tuning or continual learning.
+- **Potential mitigation techniques**:
+    - Parameter-Efficient Fine-Tuning
+    - Experience Replay
+    - Regularization
+    - Freezing Selected Parameters
+
+
+### 2.13 LLM Application Concepts
+
+#### Grounding
+- Connects model-generated responses to supporting external information.
+- **Common sources**:
+    - Retrieved Documents
+    - Databases
+    - Knowledge Graphs
+    - API Responses
+- Helps reduce hallucinations but does not guarantee correctness.
+
+#### Tool Calling (Function Calling)
+- Allows an LLM to request the execution of external functions or services.
+- **Examples**:
+    - Database Queries
+    - Web Search
+    - Calculator
+    - External APIs
+
+```text
+User Query
+    ↓
+LLM
+    ↓
+Tool Call
+    ↓
+Application Executes Tool
+    ↓
+Tool Result
+    ↓
+LLM
+    ↓
+Final Answer
+```
+
+#### Structured Output
+- Allows an LLM to generate responses following a predefined structure or schema.
+- **Common formats and constraints**:
+    - JSON
+    - XML
+    - JSON Schema
+- **Applications**:
+    - Information Extraction
+    - API Integration
+    - Automated Workflows
+    - AI Agents
 
 ## [3. Transformers](./Transformer/readme.md)
 ## 4. What are some common pre-training objectives for LLMs, and how do they work?
