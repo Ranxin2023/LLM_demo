@@ -642,9 +642,44 @@ $$
 F1=2\times\frac{Precision\times Recall}{Precision+Recall}
 $$
 
+
 #### BLEU (Bilingual Evaluation Understudy)
-- Measures n-gram overlap between generated text and reference text, with a brevity penalty.
-- Commonly used for machine translation evaluation.
+
+- **Definition**:
+    - BLEU is a text generation quality metric originally designed for machine translation.
+    - It measures n-gram overlap between model-generated text and reference text.
+
+- **How it works**:
+    1. Split generated and reference text into n-grams.
+    2. Calculate modified n-gram precision.
+    3. Calculate the weighted geometric mean of n-gram precision scores.
+    4. Apply a brevity penalty to penalize overly short outputs.
+
+- **Formula**:
+
+$$
+BLEU=BP\cdot\exp\left(\sum_{n=1}^{N}w_n\log p_n\right)
+$$
+
+- BP: Brevity Penalty
+- N: Maximum n-gram size (typically 4)
+- w_n: Weight assigned to each n-gram size
+- p_n: Modified n-gram precision
+
+- **Interpretation**:
+    - BLEU = 1 (or 100): Maximum overlap score.
+    - BLEU ≈ 0: Little overlap.
+    - Higher BLEU generally indicates greater similarity to reference translations.
+
+- **Used for**:
+    - Machine Translation
+    - Text Generation
+    - Summarization
+
+- **Diagram of BLEU**:
+
+![BLEU Workflow](images/BLEU_workflow.png)
+
 
 #### ROUGE (Recall-Oriented Understudy for Gisting Evaluation)
 - Measures textual overlap between generated text and reference text.
