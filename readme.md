@@ -3,6 +3,9 @@
 - [What is LLM](#1-what-is-llm)
     - [Definition of LLM](#definition-of-llm)
     - [Key Components of LLM](#key-components-of-llm)
+    - [Common Examples of LLMs](#common-examples-of-llms)
+    - [Classification by Model Arthitecture](#classification-by-model-architecture)
+    - [Classification by Model Accessbility](#classification-by-model-accessibility)
 - [Basic Concepts](#2-basic-concepts)
     - [Token](#21-token)
     - [Parameters](#22-parameters)
@@ -96,7 +99,59 @@
     - **Autoregressive (AR)** — predict the next token (used in GPT).
     - **Masked Language Modeling (MLM)** — predict masked tokens (used in BERT).
     - **Sequence-to-sequence** — predict target sequence from input (used in T5).
-    
+
+
+### Common Examples of LLMs
+
+| LLM Family | Developer | Example Models | Key Characteristics |
+|---|---|---|---|
+| GPT | OpenAI | GPT-4o, GPT-5 | General-purpose reasoning, coding, and multimodal capabilities |
+| Claude | Anthropic | Claude Sonnet, Claude Opus | Long-context processing, reasoning, and coding |
+| Gemini | Google DeepMind | Gemini 2.5 Pro, Gemini 2.5 Flash | Multimodal understanding and reasoning |
+| Llama | Meta | Llama 3, Llama 4 | Open-weight models, customizable and locally deployable |
+| DeepSeek | DeepSeek | DeepSeek-V3, DeepSeek-R1 | Reasoning, coding, and computational efficiency |
+| Qwen | Alibaba | Qwen2.5, Qwen3 | Multilingual understanding, coding, and reasoning |
+| Mistral | Mistral AI | Mistral Large, Mixtral | Efficient language models and MoE architecture in Mixtral |
+| Gemma | Google | Gemma 2, Gemma 3 | Lightweight open-weight models |
+| BERT | Google | BERT Base, BERT Large | Encoder-based language understanding |
+| T5 | Google | T5, FLAN-T5 | Encoder-decoder architecture for text-to-text tasks |
+
+#### Classification by Model Architecture
+
+- **Encoder-only Models**
+    - Examples: BERT, RoBERTa
+    - Mainly used for language understanding, text classification, and information extraction.
+
+- **Decoder-only Models**
+    - Examples: GPT, Llama, Claude, DeepSeek
+    - Mainly used for text generation, conversational AI, coding, and reasoning.
+
+- **Encoder-Decoder Models**
+    - Examples: T5, BART
+    - Mainly used for translation, summarization, and text-to-text generation.
+
+#### Classification by Model Accessibility
+
+- **Closed-weight Models**
+    - Examples: GPT, Claude, Gemini
+    - Model weights are not publicly available.
+    - Typically accessed through APIs or hosted applications.
+
+- **Open-weight Models**
+    - Examples: Llama, DeepSeek-R1, Qwen3, Gemma
+    - Model weights are publicly available for supported releases.
+    - Can be deployed locally, fine-tuned, and customized, subject to their licenses.
+
+#### LLM vs. AI Application
+
+- An **LLM** is the underlying language model.
+- An **AI application** is a product built using one or more models.
+- For example:
+    - GPT-4o → LLM
+    - ChatGPT → AI application
+    - Claude Sonnet → LLM
+    - Claude.ai → AI application
+
 ## 2. Basic Concepts
 ### 2.1 Token
 - **Definition**: A token is the smallest unit of text the model processes — usually a word, subword, or symbol.
