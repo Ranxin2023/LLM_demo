@@ -1914,17 +1914,203 @@ User input → Prompt → LLM → Output
     - Output formatting node
 ## 26Extra. Idea to Prototype
 - **Idea to prototype** is the process of turning a rough idea into a working, testable version of a product as quickly as possible—without trying to make it perfect.
+
 ## Setup
-1. Clone the Repository
+
+### 1. Clone the Repository
+
 ```sh
 git clone https://github.com/Ranxin2023/LLM_demo.git
+cd LLM_demo
 ```
-2. Install dependencies
+
+### 2. Install Dependencies
+
+Install all required Python packages:
+
 ```sh
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
-3. Set Up Environment Variables
-Create a `.env` file in the project root:
-```bash
+
+### 3. Obtain an OpenAI API Key
+
+Some demonstrations in this repository require access
+to the OpenAI API.
+
+Follow these steps to obtain your API key:
+
+1. Visit the [OpenAI Platform](https://platform.openai.com/).
+2. Sign in or create an OpenAI account.
+3. Navigate to the [API Keys](https://platform.openai.com/api-keys) page.
+4. Click **Create new secret key**.
+5. Enter a name for your API key, such as `LLM_demo`.
+6. Select the appropriate project and permissions.
+7. Create the secret key and copy it to a secure location.
+
+> **Important:** The complete API key is only displayed
+> when it is created. If you lose your API key, you will
+> need to generate a new one.
+
+For more information, refer to the official documentation:
+
+- [Where do I find my OpenAI API Key?](https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key)
+- [OpenAI API Documentation](https://platform.openai.com/docs/overview)
+
+### 4. Configure OpenAI API Billing
+
+Before making API requests, ensure that your OpenAI API
+account has sufficient credits or an active billing setup.
+
+1. Navigate to the [Billing Dashboard](https://platform.openai.com/settings/organization/billing/overview).
+2. Add a payment method if required.
+3. Purchase API credits if required.
+4. Configure spending limits to avoid unexpected charges.
+
+Useful links:
+
+- [OpenAI API Pricing](https://openai.com/api/pricing/)
+- [API Usage Dashboard](https://platform.openai.com/usage)
+
+> **Note:** OpenAI API billing is separate from ChatGPT
+> subscriptions. A ChatGPT Plus or Pro subscription does
+> not automatically provide unlimited API access.
+
+### 5. Set Up Environment Variables
+
+Create a `.env` file in the project root directory:
+
+```env
 OPENAI_API_KEY=your_api_key_here
 ```
+
+Replace `your_api_key_here` with the actual API key
+obtained from the OpenAI Platform.
+
+The project structure should look like this:
+
+```text
+LLM_demo/
+├── .env
+├── .gitignore
+├── README.md
+├── requirements.txt
+└── PromptEngineering/
+    ├── app.py
+    └── exercises.md
+```
+
+The API key can be loaded in Python using `python-dotenv`:
+
+```python
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY")
+)
+```
+
+### 6. Protect Your API Key
+
+Never hardcode your API key in Python source files
+or upload it to GitHub.
+
+Add the following entries to your `.gitignore` file:
+
+```gitignore
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+venv/
+```
+
+You can provide a `.env.example` file as a configuration
+template for other developers:
+
+```env
+OPENAI_API_KEY=
+```
+
+The `.env.example` file can be committed to GitHub
+because it does not contain actual credentials.
+
+If your API key is accidentally exposed, revoke it
+immediately and generate a new one.
+
+For more information:
+
+- [OpenAI API Key Safety Best Practices](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)
+
+### 7. Verify the OpenAI API Connection
+
+Run the following Python code to verify that your API
+key and API connection are working correctly:
+
+```python
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+api_key = os.getenv("OPENAI_API_KEY")
+
+if not api_key:
+    raise ValueError("OPENAI_API_KEY not found in .env")
+
+client = OpenAI(api_key=api_key)
+
+response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[
+        {
+            "role": "user",
+            "content": "Say Hello World!"
+        }
+    ]
+)
+
+print(response.choices[0].message.content)
+```
+
+Expected output:
+
+```text
+Hello World!
+```
+
+### 8. Run the Prompt Engineering Playground
+
+Run the following command from the project root:
+
+```sh
+python -m streamlit run PromptEngineering/app.py
+```
+
+Alternatively, if Streamlit is available in your system PATH:
+
+```sh
+streamlit run PromptEngineering/app.py
+```
+
+Open the application in your browser:
+
+http://localhost:8501
+
+The Prompt Engineering Playground allows users to:
+
+- Experiment with different prompting techniques.
+- Compare basic prompts and engineered prompts.
+- Configure model temperature.
+- Configure maximum output tokens.
+- Compare token consumption.
+- Measure inference latency.
+- Evaluate LLM response quality.
+
+Practice exercises are available in
+[exercises.md](PromptEngineering/exercises.md).

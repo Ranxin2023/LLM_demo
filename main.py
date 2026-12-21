@@ -9,16 +9,24 @@
 # from demo_code.LangChain.agent_demo import agent_demo_redirect
 # from demo_code.LangChain.langchain_agent2 import langchain2_redirect
 # from demo_code.LLMConceptsDemo.mitigate_bias import mitigate_bias_output
-from demo_code.FineTuning.catastrophic_forgetting import catastrophic_forgetting_redirect
-from demo_code.RAG.AgenticRAGDemo import run_agentic_RAG
-from PromptEngineering.CoTDemo import CoT_redirect_output
-from demo_code.KnowledgeDistillation.KnowledgeDistillation import knowledge_distillation_redirect
-from demo_code.PromptEngineering.three_prompt_engineering_techniques import prompt_engineering_redirect
-from PromptEngineering.ABtesting_demo import redirect_AB_testing
-from PromptEngineering.simple_refinement_demo import redirect_refinement_output
+# from demo_code.FineTuning.catastrophic_forgetting import (
+#     catastrophic_forgetting_redirect,
+# )
+# from demo_code.KnowledgeDistillation.KnowledgeDistillation import (
+#     knowledge_distillation_redirect,
+# )
+# from demo_code.MixtureOfExpert.moe_demo import moe_demo_redirect
+# from demo_code.PromptEngineering.three_prompt_engineering_techniques import (
+#     prompt_engineering_redirect,
+# )
+# from demo_code.RAG.AgenticRAGDemo import run_agentic_RAG
+# from PromptEngineering.ABtesting_demo import redirect_AB_testing
+# from PromptEngineering.chain_of_through_prompting import cot_demo
+# from PromptEngineering.CoTDemo import CoT_redirect_output
 from PromptEngineering.prompt_based_adaptation import redirect_adaption_output
-from PromptEngineering.chain_of_through_prompting import cot_demo
-from demo_code.MixtureOfExpert.moe_demo import moe_demo_redirect
+
+# from PromptEngineering.simple_refinement_demo import redirect_refinement_output
+
 
 def main():
     # evaluate_LLM()
