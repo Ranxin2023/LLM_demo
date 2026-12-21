@@ -102,34 +102,373 @@ The probabilities above are hypothetical and are used only for demonstration.
 
 A generated response can have high linguistic plausibility and apparent confidence while having low factual correctness.
 
-## Three main types of hallucinations
-### 1. Fact-Conflicting Hallucination
-- **Defintion**:
-    - A fact-conflicting hallucination happens when the model generates information that directly contradicts known facts or truth.
-    - In other words, the model produces content that sounds plausible but is actually false or inaccurate.
-- **Example**:
-    - If you ask an AI, “Who discovered gravity?” and it replies, “Albert Einstein discovered gravity,” that’s a fact-conflicting hallucination — because gravity was discovered by Isaac Newton.
-- **Why It Happens:**
-    - The model’s training data might contain **incorrect** or **conflicting information**.
-    - The model may **generalize** or **infer** wrongly when trying to fill in gaps.
-    - Errors can occur during **any stage of the LLM’s lifecycle** — including pre-training, fine-tuning, or inference (response generation).
+## Types of Hallucination
 
-### 2. Input-Conflicting Hallucination
+Hallucinations in Large Language Models (LLMs) can be classified into two major categories based on the relationship between the generated content and its expected factual or contextual basis:
+
+- **Factuality Hallucination**: The generated content contradicts real-world facts or contains fabricated information.
+- **Faithfulness Hallucination**: The generated content is inconsistent with the user's instructions, provided context, source documents, or established reasoning.
+
+```mermaid
+flowchart TD
+    A["LLM Hallucination"]
+
+    A --> B["Factuality Hallucination"]
+    A --> C["Faithfulness Hallucination"]
+
+    B --> D["Fact-Conflicting Hallucination"]
+    B --> E["Factual Fabrication"]
+
+    C --> F["Input-Conflicting Hallucination"]
+    C --> G["Context-Conflicting Hallucination"]
+    C --> H["Logical Inconsistency"]
+
+    style A fill:#f8cecc,stroke:#b85450,color:#000
+    style B fill:#dae8fc,stroke:#6c8ebf,color:#000
+    style C fill:#d5e8d4,stroke:#82b366,color:#000
+```
+
+### 1. Factuality Hallucination
+
 - **Definition**:
-    - This type occurs when the model’s output doesn’t align with the **user’s instructions** or input.
-    - It’s a **failure to properly interpret** or follow the user’s intended task.
-- **Example**:
-    - If you ask the model to summarize an article about climate change, but it generates a summary about renewable energy policies not present in the article, it’s an input-conflicting hallucination.
-    
-### 3. Context-Conflicting Hallucination
+    - Factuality hallucination occurs when the model generates information that contradicts verifiable real-world facts or contains fabricated factual information.
+    - The generated content may appear coherent, plausible, and convincing but is factually incorrect or unsupported by reliable evidence.
+    - It focuses on the relationship between the generated response and **real-world knowledge**, rather than its consistency with the user's input.
+
+- **Main Types**:
+    - Fact-Conflicting Hallucination (Factual Inconsistency).
+    - Factual Fabrication.
+
+#### 1.1 Fact-Conflicting Hallucination (Factual Inconsistency)
+
 - **Definition**:
-    - A context-conflicting hallucination happens when an AI model’s output **contradicts itself or loses consistency** within a longer conversation or passage.
-- **Detailed Explanation:**
-    - These hallucinations occur when the LLM:
-        - **Forgets earlier context** in a conversation.
-        - **Contradicts something** it said previously.
-        - Produces **incoherent or self-conflicting** answers.
-    - This is common in **multi-turn dialogues** or long-form text generation, where maintaining coherence over many exchanges is difficult.
+    - A fact-conflicting hallucination occurs when the model generates information that directly contradicts established or verifiable facts.
+    - In other words, the model produces content that sounds plausible but is actually false or inaccurate.
+    - The information can be verified and identified as incorrect by comparing it with reliable external knowledge.
+
+- **Examples**:
+
+    **Example 1: Historical Facts**
+
+    - **Prompt**: Who formulated the law of universal gravitation?
+    - **Hallucinated Response**: Albert Einstein formulated the law of universal gravitation.
+    - **Correct Response**: Isaac Newton formulated the law of universal gravitation.
+    - **Explanation**: The generated response contradicts an established historical fact.
+
+    **Example 2: Programming Knowledge**
+
+    - **Prompt**: When was Python first released?
+    - **Hallucinated Response**: Python was first released in 1995.
+    - **Correct Response**: Python was first released in 1991.
+    - **Explanation**: The model generates an incorrect date that contradicts verifiable information.
+
+- **Why It Happens**:
+    - The model's training data may contain **incorrect, outdated, or conflicting information**.
+    - The model may incorrectly **generalize or infer information** when attempting to fill knowledge gaps.
+    - The model may confuse similar entities, concepts, historical events, or technical terms.
+    - The next-token prediction objective optimizes linguistic probability rather than explicitly guaranteeing factual correctness.
+    - Errors can originate during any stage of the LLM lifecycle, including **pre-training, fine-tuning, alignment, and inference**.
+
+- **Common Mitigation Techniques**:
+    - Retrieval-Augmented Generation (RAG).
+    - Knowledge Graph Integration.
+    - External Fact-Checking.
+    - Chain-of-Verification (CoVe).
+    - Factuality-oriented Fine-Tuning.
+
+#### 1.2 Factual Fabrication
+
+- **Definition**:
+    - Factual fabrication occurs when the model generates information, entities, events, references, or technical details that do not exist or have no verifiable factual basis.
+    - Unlike fact-conflicting hallucination, which contradicts an established fact, factual fabrication introduces entirely invented or unsupported information.
+    - The generated information often follows realistic linguistic or structural patterns, making it difficult to identify without external verification.
+
+- **Examples**:
+
+    **Example 1: Nonexistent Programming API**
+
+    - **Prompt**: How can I perform semantic vector search using NumPy?
+    - **Hallucinated Response**:
+
+    ```python
+    import numpy as np
+
+    results = np.semantic_search(query, documents)
+    ```
+
+    - **Explanation**:
+        - NumPy does not provide a `semantic_search()` API.
+        - The model fabricated a plausible-looking function based on learned programming patterns.
+
+    **Example 2: Fabricated Academic References**
+
+    - **Prompt**: Provide academic references supporting a particular machine learning technique.
+    - **Hallucinated Response**: The model generates a nonexistent research paper with a realistic title, author list, publication year, and DOI.
+    - **Explanation**: Although the citation appears academically valid, the referenced paper does not exist.
+
+- **Common Forms of Factual Fabrication**:
+    - Nonexistent research papers.
+    - Fabricated academic citations.
+    - Nonexistent programming functions, libraries, or APIs.
+    - Invented historical events.
+    - Fabricated statistics.
+    - Invented quotations.
+    - Nonexistent organizations, products, or individuals.
+
+- **Why It Happens**:
+    - The model lacks sufficient knowledge about the requested information.
+    - The model learns linguistic and structural patterns that allow it to generate realistic-looking information without factual support.
+    - The model may fail to recognize the limitations of its own knowledge.
+    - Alignment or reward mechanisms may unintentionally encourage the model to provide an answer instead of acknowledging uncertainty.
+    - The model does not necessarily have access to external verification mechanisms during generation.
+
+- **Common Mitigation Techniques**:
+    - Retrieval-Augmented Generation (RAG).
+    - External Search and Tool Calling.
+    - Citation Verification.
+    - Uncertainty Estimation.
+    - Refusal Training (R-Tuning).
+    - Chain-of-Verification (CoVe).
+
+### 2. Faithfulness Hallucination
+
+- **Definition**:
+    - Faithfulness hallucination occurs when the generated content is inconsistent with the user's instructions, provided input, source documents, conversation history, or established reasoning.
+    - Unlike factuality hallucination, faithfulness hallucination primarily focuses on whether the generated response accurately follows and reflects the information provided to the model.
+    - The generated information may be factually correct in the real world but still be considered unfaithful if it contradicts or exceeds the provided context.
+
+- **Main Types**:
+    - Input-Conflicting Hallucination (Instruction Inconsistency).
+    - Context-Conflicting Hallucination (Context Inconsistency).
+    - Logical Inconsistency.
+
+#### 2.1 Input-Conflicting Hallucination (Instruction Inconsistency)
+
+- **Definition**:
+    - An input-conflicting hallucination occurs when the model's generated output does not faithfully align with the user's instructions, input data, or intended task.
+    - It represents a failure to properly interpret, follow, or preserve the constraints specified in the input.
+    - In hallucination-related tasks, this often involves introducing unsupported information or modifying information that should remain unchanged.
+
+- **Examples**:
+
+    **Example 1: Document Summarization**
+
+    - **Prompt**: Summarize the provided article about climate change using only information contained in the article.
+    - **Hallucinated Response**: The model generates a summary containing renewable energy policies that are not mentioned in the original article.
+    - **Explanation**: The model introduces unsupported external information and violates the user's explicit instructions.
+
+    **Example 2: Document-Based Question Answering**
+
+    - **Instruction**: Answer the question using only the provided document. If the answer is unavailable, respond with "Insufficient information."
+    - **Hallucinated Behavior**: The model generates an answer using its internal parametric knowledge even though the answer is not contained in the document.
+    - **Explanation**: The generated response violates the user's grounding constraints.
+
+- **Why It Happens**:
+    - The model fails to correctly interpret the user's instructions.
+    - The prompt may contain ambiguous or conflicting requirements.
+    - The model may prioritize its internal parametric knowledge over the provided input.
+    - The model may introduce additional information in an attempt to generate a more helpful or comprehensive response.
+    - Instruction tuning may not sufficiently generalize to complex or unfamiliar tasks.
+
+- **Common Mitigation Techniques**:
+    - Prompt Engineering.
+    - Instruction Tuning.
+    - Few-Shot Prompting.
+    - Explicit Context Grounding.
+    - Instruction-Following Evaluation.
+    - Output Verification.
+
+#### 2.2 Context-Conflicting Hallucination (Context Inconsistency)
+
+- **Definition**:
+    - A context-conflicting hallucination occurs when the model generates information that contradicts, misrepresents, or loses consistency with the provided context.
+    - The context may include source documents, retrieved information, previous conversation messages, or earlier statements within the same generated response.
+    - This type of hallucination is particularly important in multi-turn dialogues, long-form text generation, document summarization, and Retrieval-Augmented Generation (RAG).
+
+- **Detailed Explanation**:
+
+    Context-conflicting hallucinations can occur when the LLM:
+
+    - Contradicts information contained in the provided source documents.
+    - Ignores relevant information retrieved from external knowledge bases.
+    - Fails to retain or correctly utilize earlier conversation context.
+    - Contradicts statements made previously in the conversation.
+    - Produces inconsistent information within a long generated response.
+    - Incorrectly combines information from multiple sources.
+
+- **Examples**:
+
+    **Example 1: Source Document Inconsistency**
+
+    - **Source Document**: The company generated $10 million in revenue in 2025.
+    - **Hallucinated Summary**: The company generated $15 million in revenue in 2025.
+    - **Explanation**: The generated response directly contradicts the original source document.
+
+    **Example 2: Multi-Turn Conversation Inconsistency**
+
+    ```text
+    User: My favorite programming language is Python.
+
+    Assistant: Understood. Your favorite programming language
+    is Python.
+
+    User: What is my favorite programming language?
+
+    Assistant: Your favorite programming language is Java.
+    ```
+
+    - **Explanation**: The model contradicts information established earlier in the conversation.
+
+    **Example 3: Self-Contradiction in Long-Form Generation**
+
+    ```text
+    Paragraph 1:
+    The company was founded in 2010.
+
+    Paragraph 5:
+    The company was founded in 2015.
+    ```
+
+    - **Explanation**: The model generates inconsistent information within the same response.
+
+- **Why It Happens**:
+    - Earlier information may be truncated when the conversation exceeds the model's context window.
+    - The model may fail to effectively utilize relevant information even when it remains inside the context window.
+    - Relevant information may be surrounded by irrelevant or distracting context.
+    - Multiple source documents may contain conflicting information.
+    - The model may prioritize its internal knowledge over retrieved or provided context.
+    - Errors generated earlier in a response may propagate into subsequent generation steps.
+
+- **Common Mitigation Techniques**:
+    - Context Management.
+    - Conversation Memory.
+    - Retrieval-Augmented Generation (RAG).
+    - Context Compression.
+    - Document Reranking.
+    - Context-Aware Decoding.
+    - Natural Language Inference (NLI).
+    - Faithfulness-based Verification.
+
+#### 2.3 Logical Inconsistency
+
+- **Definition**:
+    - Logical inconsistency occurs when the model generates conclusions, explanations, or reasoning steps that contradict established premises, intermediate results, or logical rules.
+    - The individual statements may appear plausible, but the overall reasoning process or final conclusion is logically invalid.
+    - It can occur in mathematical reasoning, multi-hop question answering, code generation, and complex decision-making tasks.
+
+- **Examples**:
+
+    **Example 1: Logical Reasoning**
+
+    Given:
+
+    $$
+    A > B
+    $$
+
+    $$
+    B > C
+    $$
+
+    - **Hallucinated Conclusion**:
+
+    $$
+    A < C
+    $$
+
+    - **Correct Conclusion**:
+
+    $$
+    A > C
+    $$
+
+    - **Explanation**: The generated conclusion contradicts the established premises.
+
+    **Example 2: Mathematical Reasoning**
+
+    ```text
+    Question: A product costs $100 and has a 20% discount.
+    What is the final price?
+
+    Model's Reasoning:
+    20% of $100 is $20.
+    The final price is $100 - $20.
+
+    Model's Final Answer:
+    $90
+    ```
+
+    - **Explanation**: Although the intermediate reasoning is correct, the final answer contradicts the model's own calculation.
+
+- **Why It Happens**:
+    - LLMs primarily learn statistical language patterns rather than explicitly enforcing formal logical rules.
+    - The model may fail to maintain consistency across multiple reasoning steps.
+    - Incorrect intermediate assumptions may propagate into subsequent reasoning.
+    - Complex mathematical or logical tasks may exceed the model's reasoning capabilities.
+    - The model may generate a plausible-looking conclusion without sufficiently verifying it.
+
+- **Common Mitigation Techniques**:
+    - Chain-of-Thought Prompting (CoT).
+    - Tree-of-Thoughts (ToT).
+    - Self-Consistency.
+    - Self-Reflection and Refinement.
+    - Chain-of-Verification (CoVe).
+    - External Calculators and Code Execution.
+    - Symbolic Reasoning.
+    - Process Supervision.
+
+### 3. Comparison of Hallucination Types
+
+| Category | Subtype | Definition | Example |
+|---|---|---|---|
+| Factuality | Fact-Conflicting Hallucination | Contradicts established real-world facts. | Claims Python was released in 1995. |
+| Factuality | Factual Fabrication | Generates nonexistent or unsupported factual information. | Invents a NumPy API. |
+| Faithfulness | Input-Conflicting Hallucination | Violates input constraints or introduces unsupported information. | Adds external information despite instructions to use only the source document. |
+| Faithfulness | Context-Conflicting Hallucination | Contradicts provided context or previous statements. | Changes the revenue stated in a source document. |
+| Faithfulness | Logical Inconsistency | Generates conclusions that contradict established premises or reasoning. | Concludes A < C when A > B and B > C. |
+
+### 4. Factuality vs. Faithfulness Hallucination
+
+| Feature | Factuality Hallucination | Faithfulness Hallucination |
+|---|---|---|
+| Main Concern | Real-world factual correctness | Consistency with provided input and context |
+| Reference | External knowledge or reality | Source documents, instructions, conversation history, or premises |
+| Common Problem | Incorrect or fabricated facts | Misrepresentation of provided information |
+| Detection | External fact-checking | Source comparison and consistency checking |
+| External Knowledge Required for Detection | Often required | Not necessarily required |
+| Common Applications | Open-domain question answering, factual generation, knowledge-based tasks | RAG, summarization, multi-turn dialogue, document-based question answering |
+| Common Mitigation | RAG, knowledge graphs, factual verification, factuality-oriented fine-tuning | Context grounding, instruction tuning, context management, faithfulness verification |
+
+### 5. Relationship Between Different Types of Hallucination
+
+Factuality hallucination and faithfulness hallucination are not necessarily mutually exclusive.
+
+A generated response may be:
+
+- Factually correct and faithful to the provided context.
+- Factually correct but unfaithful to the provided context.
+- Factually incorrect but faithful to the provided context.
+- Both factually incorrect and unfaithful to the provided context.
+
+For example, suppose the provided source document incorrectly states that Sydney is the capital of Australia.
+
+| Generated Response | Factuality | Faithfulness |
+|---|---|---|
+| Sydney is the capital of Australia. | Incorrect | Faithful |
+| Canberra is the capital of Australia. | Correct | Unfaithful to the source |
+| Melbourne is the capital of Australia. | Incorrect | Unfaithful |
+
+This demonstrates that **factual correctness and contextual faithfulness are two distinct dimensions of LLM reliability**.
+
+A model that faithfully reproduces an incorrect source may still generate factually incorrect information. Similarly, a model that generates factually correct external information may violate a task that requires strict adherence to the provided source.
+
+Therefore, evaluating hallucination requires considering both:
+
+- Whether the generated information is factually correct.
+- Whether the generated information is faithful to the expected source or context.
+
+> **Note:** Hallucination taxonomies vary across research papers. Some studies classify instruction-following failures and logical reasoning errors as separate LLM failure categories rather than hallucinations. The classification presented here combines factuality-based and faithfulness-based perspectives for educational purposes.
+
     
 ## Why do LLMs hallucinate?
 ### 1. Example: Google Bard’s Hallucination Case
