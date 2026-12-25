@@ -10,20 +10,27 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 OUTPUT_FILE = (
     PROJECT_ROOT
     / "output_results"
     / "PromptEngineering"
-    / "role_based_prompt.txt"
+    / "role_based_prompt.md"
 )
 
 
 def role_based_prompt():
-    print("Role-based prompt function...")
-    print(f"Model: {MODEL}")
+    print("# Role-Based Prompt Engineering")
+    print()
+    print(f"- **Model:** `{MODEL}`")
+    print("- **Technique:** Role-Based Prompting")
+    print("- **Objective:** Compare responses generated under different roles.")
+    print()
 
     if not os.getenv("OPENAI_API_KEY"):
-        raise ValueError("OPENAI_API_KEY is missing from the project .env file.")
+        raise ValueError(
+            "OPENAI_API_KEY is missing from the project .env file."
+        )
 
     client = OpenAI()
 
@@ -47,43 +54,70 @@ Assume the audience has a background
 in linear algebra and calculus.
 """
 
-    # The same model and user prompt are used for both roles.
-    # Newer OpenAI reasoning models use developer instructions.
-    message_role = "developer" if MODEL.startswith("gpt-6") else "system"
+    message_role = (
+        "developer" if MODEL.startswith("gpt-6") else "system"
+    )
 
     for title, system_prompt in [
         ("Prompt A - Elementary School Teacher", system_prompt_a),
         ("Prompt B - Machine Learning Professor", system_prompt_b),
     ]:
-        print("\n" + "=" * 60)
-        print(title)
-        print("=" * 60)
+        print(f"## {title}")
+        print()
 
-        print("\nSystem Prompt:")
+        # System Prompt
+        print("### System Prompt")
+        print()
+        print("```text")
         print(system_prompt.strip())
+        print("```")
+        print()
 
-        print("\nUser Prompt:")
+        # User Prompt
+        print("### User Prompt")
+        print()
+        print("```text")
         print(user_prompt)
+        print("```")
+        print()
 
+        # Call OpenAI API
         response = client.chat.completions.create(
             model=MODEL,
             messages=[
-                {"role": message_role, "content": system_prompt.strip()},
-                {"role": "user", "content": user_prompt},
+                {
+                    "role": message_role,
+                    "content": system_prompt.strip()
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt
+                },
             ],
             max_completion_tokens=3000,
         )
 
-        print("\nGenerated Response:")
+        # Generated Response
+        print("### Generated Response")
+        print()
         print(response.choices[0].message.content or "[No text returned]")
+        print()
 
+        # Token Usage
         if response.usage:
-            print("\nToken Usage:")
-            print(f"Input tokens: {response.usage.prompt_tokens}")
-            print(f"Output tokens: {response.usage.completion_tokens}")
-            print(f"Total tokens: {response.usage.total_tokens}")
+            print("### Token Usage")
+            print()
+            print("| Metric | Value |")
+            print("|--------|------:|")
+            print(f"| Input Tokens | {response.usage.prompt_tokens} |")
+            print(f"| Output Tokens | {response.usage.completion_tokens} |")
+            print(f"| Total Tokens | {response.usage.total_tokens} |")
+            print()
 
-        print(f"Stop reason: {response.choices[0].finish_reason}")
+        print(f"**Stop Reason:** `{response.choices[0].finish_reason}`")
+        print()
+        print("---")
+        print()
 
 
 def redirect_role_based_output():
@@ -93,6 +127,8 @@ def redirect_role_based_output():
     with OUTPUT_FILE.open("w", encoding="utf-8") as f, redirect_stdout(f):
         role_based_prompt()
 
-    # This print is outside redirect_stdout, so it appears in the terminal.
     print(f"Results saved to: {OUTPUT_FILE}")
 
+
+if __name__ == "__main__":
+    redirect_role_based_output()
