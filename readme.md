@@ -2,6 +2,12 @@
 ## Table Of Contents
 - [Setup](#setup)
     - [Clone the Repository](#1-clone-the-repository)
+    - [Install Dependencies](#2-install-dependencies)
+    - [Obtain an OPENAI Api Key](#3-obtain-an-openai-api-key)
+    - [Configure OpenAI API Billing](#4-configure-openai-api-billing)
+    - [Obtain a Claude API Key](#5-obtain-a-claude-api-key-anthropic)
+    - [Configure Claude API Billing](#6-configure-claude-api-billing)
+    - [Setup Environment Variables](#7-set-up-environment-variables)
 - [What is LLM](#1-what-is-llm)
     - [Definition of LLM](#definition-of-llm)
     - [Key Components of LLM](#key-components-of-llm)

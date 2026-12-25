@@ -28,9 +28,10 @@ captum>=0.6.0
 lime>=0.2.0.1
 
 # ==========================================
-# OpenAI API and Environment Management
+# LLM APIs and Environment Management
 # ==========================================
 openai>=1.40.0
+anthropic
 python-dotenv>=1.0.0
 
 # ==========================================
