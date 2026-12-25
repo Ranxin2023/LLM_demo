@@ -13,6 +13,7 @@
 - [Contextual Propmting](#6-contextual-prompting)
 - [Structured Output Prompting](#7-structured-output-prompting)
 - [Prompt Chaining](#8-prompt-chaining)
+
 These exercises use `gpt-4o-mini` in the Prompt Engineering Playground. Compare the basic and engineered prompts using identical model settings. Expected outputs are reference answers, not recorded API responses.
 
 ## 1. Zero-Shot Prompting
