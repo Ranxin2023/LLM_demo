@@ -1180,27 +1180,788 @@ results, and unresolved risks.
 </reporting>
 ```
 ### 4. Gemini (Google)
-#### Prompt style
-- Instruction-driven
-- Task-oriented
-- Works well with structured, concise prompts
-- Strong multimodal grounding (text + image + data)
-#### Recommended structure
+
+#### Prompt Style
+
+- Instruction-driven and task-oriented.
+- Supports structured and concise prompts.
+- Strong multimodal capabilities, including text, images,
+  audio, video, and documents on supported models.
+- Supports long-context document analysis.
+- Supports zero-shot and few-shot prompting.
+- Supports structured output generation.
+- Supports function calling and external tool integration.
+- Supports grounding with external information sources.
+- Supports configurable thinking capabilities on
+  supported models.
+
+#### Recommended Structure
+
 ```text
+Role:
+<optional role definition>
+
 Task:
-<clear task>
+<clear task description>
 
 Context:
-<relevant background>
+<relevant background information>
+
+Input:
+<text, image, video, audio, or document>
 
 Requirements:
 - <requirement 1>
 - <requirement 2>
 
-Output format:
-<format>
+Constraints:
+- <constraint 1>
+- <constraint 2>
 
+Output format:
+<expected output format>
 ```
+
+#### 4.1 Basic Instruction-Based Prompting
+
+**Use case:** Technical concept explanation.
+
+```text
+Task:
+Explain Retrieval-Augmented Generation (RAG).
+
+Audience:
+Software engineers with basic knowledge of LLMs.
+
+Requirements:
+- Explain the retrieval process.
+- Explain the generation process.
+- Provide a practical application.
+- Explain how RAG can reduce hallucinations.
+
+Constraints:
+- Use fewer than 200 words.
+- Avoid unnecessary mathematical details.
+
+Output format:
+1. Definition
+2. Workflow
+3. Example
+4. Advantages
+```
+
+**Key concept:** Clearly define the task, audience,
+requirements, and expected output structure.
+
+
+#### 4.2 Role-Based Prompting
+
+**Use case:** Software architecture design.
+
+```text
+Role:
+You are a senior cloud solution architect.
+
+Task:
+Design a scalable backend architecture for
+an e-commerce application.
+
+Context:
+The application serves 100,000 daily active users.
+
+Requirements:
+- User authentication
+- Product search
+- Order processing
+- Payment processing
+- Database storage
+
+Constraints:
+- Prioritize scalability and reliability.
+- Consider infrastructure costs.
+- Avoid unnecessary architectural complexity.
+
+Output format:
+1. Architecture overview
+2. System components
+3. Data flow
+4. Scalability strategy
+5. Architectural trade-offs
+```
+
+**Key concept:** Assigning a role helps guide the
+model's technical perspective and priorities.
+
+
+#### 4.3 Few-Shot Prompting
+
+**Use case:** Customer support ticket classification.
+
+```text
+Task:
+Classify customer support tickets.
+
+Categories:
+- Billing
+- Technical
+- Account
+- Shipping
+- Other
+
+Examples:
+
+Input: I was charged twice.
+Output: Billing
+
+Input: The application keeps crashing.
+Output: Technical
+
+Input: I forgot my password.
+Output: Account
+
+Input: My package has not arrived.
+Output: Shipping
+
+Input: What are your business hours?
+Output: Other
+
+Now classify the following ticket.
+
+Input:
+I cannot update my account email address.
+
+Output:
+```
+
+**Expected output:**
+
+```text
+Account
+```
+
+**Key concept:** Demonstrations help the model
+understand classification rules and output patterns.
+
+
+#### 4.4 Multimodal Image Understanding
+
+**Use case:** Analyze a software architecture diagram.
+
+```text
+Task:
+Analyze the attached system architecture diagram.
+
+Input:
+<attached architecture image>
+
+Requirements:
+- Identify the visible system components.
+- Explain the connections between components.
+- Describe the data flow.
+- Identify potential performance bottlenecks.
+- Identify potential single points of failure.
+
+Constraints:
+- Do not invent components that are not visible.
+- Clearly distinguish observations from assumptions.
+
+Output format:
+1. Identified components
+2. Data flow
+3. Potential problems
+4. Recommendations
+```
+
+**Conceptual workflow:**
+
+```mermaid
+graph TD
+    A[Text Instructions] --> C[Gemini]
+    B[Architecture Image] --> C
+    C --> D[Visual Understanding]
+    D --> E[Architecture Analysis]
+    E --> F[Recommendations]
+```
+
+**Key concept:** Gemini can combine textual
+instructions with visual information to perform
+multimodal analysis.
+
+
+#### 4.5 Multimodal Image Data Extraction
+
+**Use case:** Extract structured information from
+a product specification image.
+
+```text
+Task:
+Extract product specifications from the attached image.
+
+Input:
+<attached product specification image>
+
+Requirements:
+- Extract the product name.
+- Extract the model number.
+- Extract the operating frequency.
+- Extract the power consumption.
+- Extract the dimensions.
+- Extract the supported network technologies.
+
+Constraints:
+- Use null for unavailable information.
+- Preserve the original measurement units.
+- Do not infer specifications that are not visible.
+
+Output format:
+Return valid JSON only.
+```
+
+**Illustrative output:**
+
+```json
+{
+    "product_name": "Wireless Router",
+    "model_number": "AX3000",
+    "operating_frequency": [
+        "2.4 GHz",
+        "5 GHz"
+    ],
+    "power_consumption": "12 W",
+    "dimensions": null,
+    "supported_networks": [
+        "Wi-Fi 6"
+    ]
+}
+```
+
+**Key concept:** Multimodal prompting can transform
+visual information into machine-readable data.
+
+
+#### 4.6 Video Understanding
+
+**Use case:** Analyze a recorded technical presentation.
+
+```text
+Task:
+Analyze the attached technical presentation video.
+
+Input:
+<attached video>
+
+Requirements:
+- Identify the main topics.
+- Summarize each major section.
+- Identify important technical concepts.
+- Provide timestamps for significant events.
+- Extract actionable recommendations.
+
+Constraints:
+- Base the analysis on the provided video.
+- Mark uncertain timestamps as approximate.
+- Do not invent statements that were not made.
+
+Output format:
+A table containing:
+- Timestamp
+- Topic
+- Summary
+- Important concepts
+```
+
+**Illustrative output:**
+
+| Timestamp | Topic | Summary |
+|-----------|-------|---------|
+| 00:00 | Introduction | Introduction to LLMs |
+| 02:30 | Transformers | Transformer architecture |
+| 08:15 | Attention | Self-attention mechanism |
+| 15:20 | RAG | External knowledge retrieval |
+| 22:10 | Evaluation | LLM evaluation metrics |
+
+**Key concept:** Video prompting allows the model
+to analyze temporal, visual, and auditory information
+on supported models.
+
+
+#### 4.7 Audio Understanding
+
+**Use case:** Analyze a recorded engineering meeting.
+
+```text
+Task:
+Analyze the attached meeting recording.
+
+Input:
+<attached audio recording>
+
+Requirements:
+- Summarize the discussion.
+- Identify major decisions.
+- Extract action items.
+- Identify deadlines and responsible individuals.
+- Identify unresolved technical problems.
+
+Constraints:
+- Do not invent participant names.
+- Use "Unknown" when the responsible person
+  cannot be identified.
+- Mark unclear audio segments as uncertain.
+
+Output format:
+1. Meeting summary
+2. Decisions
+3. Action items
+4. Unresolved issues
+```
+
+**Illustrative output:**
+
+| Action Item | Owner | Deadline |
+|-------------|-------|----------|
+| Optimize database queries | Backend Team | Friday |
+| Add API integration tests | QA Team | Monday |
+| Review deployment configuration | Unknown | Not specified |
+
+**Key concept:** Audio prompting enables information
+extraction and summarization from spoken content.
+
+
+#### 4.8 Long-Context Document Analysis
+
+**Use case:** Analyze a large technical document.
+
+```text
+Task:
+Analyze the attached software design document.
+
+Input:
+<attached technical document>
+
+Requirements:
+- Summarize the overall system design.
+- Identify functional requirements.
+- Identify non-functional requirements.
+- Extract architectural decisions.
+- Identify inconsistencies between sections.
+- Identify missing requirements.
+
+Constraints:
+- Base conclusions on the provided document.
+- Reference relevant sections when possible.
+- Clearly distinguish facts from recommendations.
+- Do not invent undocumented requirements.
+
+Output format:
+1. Executive summary
+2. Functional requirements
+3. Non-functional requirements
+4. Architectural decisions
+5. Inconsistencies
+6. Recommendations
+```
+
+**Conceptual workflow:**
+
+```mermaid
+graph TD
+    A[Large Technical Document] --> B[Gemini Context Window]
+    B --> C[Document Understanding]
+    C --> D[Requirement Extraction]
+    C --> E[Architecture Analysis]
+    C --> F[Consistency Analysis]
+    D --> G[Technical Report]
+    E --> G
+    F --> G
+```
+
+**Key concept:** Long-context prompting allows the
+model to analyze relationships across multiple
+sections of large documents.
+
+The supported context window depends on the
+specific Gemini model.
+
+
+#### 4.9 Multiple-Document Comparison
+
+**Use case:** Compare two technical proposals.
+
+```text
+Task:
+Compare the two attached architecture proposals.
+
+Input:
+- Document A: Microservices Architecture
+- Document B: Modular Monolith Architecture
+
+Evaluation criteria:
+- Scalability
+- Maintainability
+- Deployment complexity
+- Infrastructure cost
+- Fault tolerance
+- Development productivity
+
+Context:
+The engineering team consists of five developers.
+The application is expected to grow gradually.
+
+Requirements:
+- Compare both proposals objectively.
+- Identify advantages and disadvantages.
+- Support conclusions with document evidence.
+- Recommend an architecture based on the context.
+
+Output format:
+1. Comparison table
+2. Advantages and disadvantages
+3. Recommendation
+4. Supporting rationale
+```
+
+**Illustrative output:**
+
+| Criterion | Microservices | Modular Monolith |
+|-----------|---------------|------------------|
+| Independent scaling | Higher flexibility | More limited |
+| Deployment complexity | Higher | Lower |
+| Operational overhead | Higher | Lower |
+| Service isolation | Stronger | More limited |
+| Initial development | More complex | Simpler |
+
+**Key concept:** Gemini can analyze multiple documents
+within the same context and compare their contents
+using predefined evaluation criteria.
+
+
+#### 4.10 Structured Output Prompting
+
+**Use case:** Extract information into JSON.
+
+```text
+Task:
+Extract employee information from the input text.
+
+Input:
+Alice is a 28-year-old software engineer at Google.
+She specializes in Python, Java, and machine learning.
+She has five years of professional experience.
+
+Requirements:
+- Return valid JSON.
+- Use null for missing values.
+- Do not invent information.
+- Do not include Markdown code fences.
+
+Output schema:
+{
+    "name": string,
+    "age": integer,
+    "company": string,
+    "occupation": string,
+    "skills": array of strings,
+    "years_of_experience": integer
+}
+```
+
+**Expected output:**
+
+```json
+{
+    "name": "Alice",
+    "age": 28,
+    "company": "Google",
+    "occupation": "Software Engineer",
+    "skills": [
+        "Python",
+        "Java",
+        "Machine Learning"
+    ],
+    "years_of_experience": 5
+}
+```
+
+**Key concept:** Structured output prompting allows
+LLM responses to be integrated with databases,
+APIs, and downstream applications.
+
+For stronger format guarantees, use Gemini's
+API-level structured output capabilities where
+supported.
+
+
+#### 4.11 Contextual Prompting and Grounding
+
+**Use case:** Answer questions using company policies.
+
+```text
+Context:
+
+Company Return Policy:
+
+- Unopened products can be returned within 30 days.
+- Opened products can be returned within 15 days.
+- Clearance products cannot be returned.
+- Defective products can be exchanged within 90 days.
+
+Task:
+Answer the customer's question using only
+the provided company policy.
+
+Requirements:
+- Do not use unsupported external information.
+- Reference the relevant policy.
+- If the answer is unavailable, return
+  "Insufficient information."
+
+Question:
+Can I exchange a defective product after 60 days?
+```
+
+**Expected output:**
+
+```text
+Yes.
+
+According to the company return policy,
+defective products can be exchanged within 90 days.
+```
+
+**Key concept:** Contextual grounding reduces
+unsupported answers by providing the model with
+relevant external information.
+
+This technique is commonly used in RAG systems.
+
+
+#### 4.12 Google Search Grounding
+
+**Use case:** Research information that may change
+over time.
+
+```text
+Task:
+Compare the current capabilities of major
+commercial large language models.
+
+Requirements:
+- Use Google Search grounding if available.
+- Prioritize official model documentation.
+- Verify model names and release information.
+- Compare context windows and supported modalities.
+- Include sources and publication dates.
+
+Constraints:
+- Do not invent model specifications.
+- Distinguish verified facts from assumptions.
+- State when information cannot be verified.
+
+Output format:
+1. Model comparison table
+2. Major differences
+3. Limitations
+4. References
+```
+
+**Conceptual workflow:**
+
+```mermaid
+graph TD
+    A[User Question] --> B[Gemini]
+    B --> C{External Information Required?}
+    C -->|Yes| D[Google Search Grounding]
+    D --> E[Retrieved Information]
+    E --> F[Grounded Generation]
+    C -->|No| F
+    F --> G[Answer with Sources]
+```
+
+**Key concept:** Search grounding allows supported
+Gemini models to retrieve external information
+and generate responses based on retrieved sources.
+
+Google Search grounding must be enabled through
+the application or API. Prompt instructions alone
+do not provide search access.
+
+
+#### 4.13 Reasoning-Oriented Prompting
+
+**Use case:** Solve an algorithmic problem.
+
+```text
+Problem:
+Given an integer array, find the length of
+its longest increasing subsequence.
+
+Input:
+[10, 9, 2, 5, 3, 7, 101, 18]
+
+Requirements:
+- Design an O(n log n) algorithm.
+- Implement the solution in Python.
+- Explain the binary search mechanism.
+- Explain the algorithm's correctness.
+- Provide time and space complexity.
+
+Success criteria:
+- Return the correct subsequence length.
+- Handle empty arrays.
+- Handle duplicate elements.
+- Satisfy the required time complexity.
+
+Output format:
+1. Algorithm explanation
+2. Python implementation
+3. Complexity analysis
+4. Test cases
+```
+
+**Expected output:**
+
+```python
+from bisect import bisect_left
+
+
+def length_of_lis(nums):
+    tails = []
+
+    for num in nums:
+        index = bisect_left(tails, num)
+
+        if index == len(tails):
+            tails.append(num)
+        else:
+            tails[index] = num
+
+    return len(tails)
+
+
+print(length_of_lis([10, 9, 2, 5, 3, 7, 101, 18]))
+```
+
+```text
+Output: 4
+
+Time Complexity: O(n log n)
+Space Complexity: O(n)
+```
+
+**Key concept:** For reasoning-capable models,
+define the problem, constraints, and success
+criteria instead of unnecessarily prescribing
+every internal reasoning step.
+
+
+#### 4.14 Function Calling and Tool-Based Prompting
+
+**Use case:** Warehouse inventory management.
+
+```text
+Role:
+You are a warehouse management agent.
+
+Available tools:
+- get_inventory(product)
+- get_price(product)
+- calculate_total(quantity, price)
+
+Task:
+Determine whether the customer's order can
+be fulfilled.
+
+Requirements:
+- Check inventory using the inventory tool.
+- Obtain the current product price.
+- Calculate the total using the calculation tool.
+- Use actual tool results.
+- Do not invent inventory or pricing information.
+- Report unavailable tools or failed executions.
+
+Customer request:
+Can I purchase 12 laptops from the warehouse?
+
+Output format:
+- Order availability
+- Available inventory
+- Requested quantity
+- Unit price
+- Total price
+- Projected remaining inventory
+```
+
+**Conceptual workflow:**
+
+```mermaid
+graph TD
+    A[User Request] --> B[Gemini]
+    B --> C{Tool Required?}
+    C -->|Yes| D[Generate Function Call]
+    D --> E[Execute External Function]
+    E --> F[Return Function Result]
+    F --> B
+    C -->|No| G[Final Response]
+```
+
+**Key concept:** Function calling allows Gemini
+to interact with external APIs, databases,
+and executable functions.
+
+The application must register and execute
+custom functions and return their results.
+
+Providing function definitions in a prompt
+does not automatically execute those functions.
+
+
+#### 4.15 Agentic Software Engineering Prompting
+
+**Use case:** Implement a feature in an existing repository.
+
+```text
+Role:
+You are a software engineering agent.
+
+Objective:
+Implement pagination for the existing product
+search API.
+
+Context:
+The application uses FastAPI and PostgreSQL.
+
+Scope:
+- Modify only the product search endpoint.
+- Update relevant unit tests.
+- Preserve existing API behavior.
+
+Requirements:
+- Support page and page_size parameters.
+- Validate pagination parameters.
+- Return pagination metadata.
+- Preserve existing filtering and sorting.
+
+Acceptance criteria:
+- Existing tests continue to pass.
+- Pagination returns the correct records.
+- Invalid parameters are handled appropriately.
+- No unrelated files are modified.
+
+Deliverables:
+1. Updated implementation
+2. Unit tests
+3. Summary of changes
+4. Actual test results
+5. Remaining limitations
+```
+
+**Key concept:** Agentic prompting focuses on
+objectives, authorized actions, verification,
+and completion criteria.
+
+Actual repository access and test execution
+require appropriate tools and permissions.
 
 ### 5. LLaMA / LLaMA-2 / LLaMA-3 (Meta, open-source)
 #### Prompt style
