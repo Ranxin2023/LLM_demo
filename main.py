@@ -23,8 +23,8 @@
 # from PromptEngineering.ABtesting_demo import redirect_AB_testing
 # from PromptEngineering.chain_of_through_prompting import cot_demo
 # from PromptEngineering.CoTDemo import CoT_redirect_output
-from PromptEngineering.prompt_based_adaptation import redirect_adaption_output
-
+# from PromptEngineering.prompt_based_adaptation import redirect_adaption_output
+from PromptEngineering.role_based_prompt_engineering import redirect_role_based_output
 # from PromptEngineering.simple_refinement_demo import redirect_refinement_output
 
 
@@ -47,7 +47,8 @@ def main():
     # prompt_engineering_redirect()
     # redirect_AB_testing()
     # redirect_refinement_output()
-    redirect_adaption_output()
+    # redirect_adaption_output()
+    redirect_role_based_output()
     # cot_demo()
     # moe_demo_redirect()
     

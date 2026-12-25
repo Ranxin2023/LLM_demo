@@ -1,7 +1,9 @@
 from contextlib import redirect_stdout
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
+
 from dotenv import load_dotenv
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
 load_dotenv()
 def CoT_demo():
     print("CoT Function......")
@@ -20,6 +22,6 @@ def CoT_demo():
     print(f"Response in coTFunction{response.content}")
 
 def CoT_redirect_output():
-    with open("../output_results/Cot_demo.txt", "w", encoding="utf-8") as f:
+    with open("../output_results/Cot_demo.txt", "w", encoding="utf-8") as f:  # noqa: SIM117
         with redirect_stdout(f):
             CoT_demo()

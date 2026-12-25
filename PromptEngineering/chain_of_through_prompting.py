@@ -1,7 +1,8 @@
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-from dotenv import load_dotenv
 from contextlib import redirect_stdout
+
+from dotenv import load_dotenv
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 # Initialize model
@@ -15,7 +16,7 @@ prompt = ChatPromptTemplate.from_messages([
 
 # Invoke the model
 def cot_demo():
-    with open("../output_results/PromptEngineering/chain_of_thought_prompting.txt", "w", encoding="utf-8") as f:
+    with open("../output_results/PromptEngineering/chain_of_thought_prompting.txt", "w", encoding="utf-8") as f:  # noqa: SIM117
         with redirect_stdout(f):
             response = (prompt | llm).invoke({})
             print(response.content)

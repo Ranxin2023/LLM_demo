@@ -16,6 +16,8 @@
 - [Model By Model Prompt Engineering](#model-by-model-prompt-engineering)
     - [GPT Models(OpenAI)](#1-gpt-models-openai)
     - [Claude Models(Anthropic)](#2-claude-models-anthropic)
+        - [Claude 3 Series](#21-claude-3--claude-35--claude-37)
+        - [Claude 4 Series](#22-claude-4--claude-45--claude-46)
     - [Gemini(Google)](#3-gemini-google)
         - [Prompt Style of Gemini](#prompt-style-of-gemini)
         - [Recommended Strucuture of Gemini](#recommended-structure-of-gemini)
@@ -754,7 +756,7 @@ and configurable thinking capabilities.
 
 #### 2.1 Claude 3 / Claude 3.5 / Claude 3.7
 
-##### Prompt style
+##### Prompt style of Claude 3 Series
 - Clear natural-language instructions.
 - XML tags for separating instructions and input data.
 - Relevant background context.
@@ -763,7 +765,7 @@ and configurable thinking capabilities.
 - Long-document analysis.
 - Extended thinking on supported variants.
 
-##### Recommended structure
+##### Recommended structure of Claude 3
 
 ```xml
 <role>
@@ -792,7 +794,7 @@ and configurable thinking capabilities.
 </output_format>
 ```
 
-##### Example
+##### Example of Claude 3
 
 ```xml
 <role>
@@ -1227,7 +1229,7 @@ Output format:
 <expected output format>
 ```
 
-#### 4.1 Basic Instruction-Based Prompting
+#### 3.1 Basic Instruction-Based Prompting
 
 **Use case:** Technical concept explanation.
 
@@ -1259,7 +1261,7 @@ Output format:
 requirements, and expected output structure.
 
 
-#### 4.2 Role-Based Prompting
+#### 3.2 Role-Based Prompting
 
 **Use case:** Software architecture design.
 
@@ -1298,7 +1300,7 @@ Output format:
 model's technical perspective and priorities.
 
 
-#### 4.3 Few-Shot Prompting
+#### 3.3 Few-Shot Prompting
 
 **Use case:** Customer support ticket classification.
 
@@ -1348,7 +1350,7 @@ Account
 understand classification rules and output patterns.
 
 
-#### 4.4 Multimodal Image Understanding
+#### 3.4 Multimodal Image Understanding
 
 **Use case:** Analyze a software architecture diagram.
 
@@ -1393,7 +1395,7 @@ instructions with visual information to perform
 multimodal analysis.
 
 
-#### 4.5 Multimodal Image Data Extraction
+#### 3.5 Multimodal Image Data Extraction
 
 **Use case:** Extract structured information from
 a product specification image.
@@ -1444,7 +1446,7 @@ Return valid JSON only.
 visual information into machine-readable data.
 
 
-#### 4.6 Video Understanding
+#### 3.6 Video Understanding
 
 **Use case:** Analyze a recorded technical presentation.
 
@@ -1490,7 +1492,7 @@ to analyze temporal, visual, and auditory information
 on supported models.
 
 
-#### 4.7 Audio Understanding
+#### 3.7 Audio Understanding
 
 **Use case:** Analyze a recorded engineering meeting.
 
@@ -1533,7 +1535,7 @@ Output format:
 extraction and summarization from spoken content.
 
 
-#### 4.8 Long-Context Document Analysis
+#### 3.8 Long-Context Document Analysis
 
 **Use case:** Analyze a large technical document.
 
@@ -1589,7 +1591,7 @@ The supported context window depends on the
 specific Gemini model.
 
 
-#### 4.9 Multiple-Document Comparison
+#### 3.9 Multiple-Document Comparison
 
 **Use case:** Compare two technical proposals.
 
@@ -1792,7 +1794,7 @@ the application or API. Prompt instructions alone
 do not provide search access.
 
 
-#### 4.13 Reasoning-Oriented Prompting
+#### 3.13 Reasoning-Oriented Prompting
 
 **Use case:** Solve an algorithmic problem.
 
@@ -1860,7 +1862,7 @@ criteria instead of unnecessarily prescribing
 every internal reasoning step.
 
 
-#### 4.14 Function Calling and Tool-Based Prompting
+#### 3.14 Function Calling and Tool-Based Prompting
 
 **Use case:** Warehouse inventory management.
 
@@ -1968,22 +1970,1074 @@ and completion criteria.
 Actual repository access and test execution
 require appropriate tools and permissions.
 
-### 5. LLaMA / LLaMA-2 / LLaMA-3 (Meta, open-source)
-#### Prompt style
-- Template-driven
-- Instruction markers are important
-- Weak without structure
-#### Recommended structure
+### 5. Llama Models (Meta, Open-Weight)
+
+Llama is a family of large language models developed by Meta.
+
+Llama models can be accessed through hosted APIs or deployed
+locally using frameworks such as Hugging Face Transformers,
+Ollama, llama.cpp, and vLLM.
+
+Unlike proprietary models such as GPT and Claude, many Llama
+models provide downloadable model weights under model-specific
+license agreements.
+
+#### 5.1 Prompt Style
+
+- Instruction-driven for instruction-tuned models.
+- Model-specific chat templates are important.
+- Explicit separation of system, user, and assistant messages.
+- Supports zero-shot and few-shot prompting.
+- Supports contextual and role-based prompting.
+- Supports structured output prompting.
+- Supports tool calling on compatible instruction-tuned models
+  and inference frameworks.
+- Supports multimodal prompting on selected models.
+- Benefits from clear instructions, relevant context,
+  representative examples, and explicit output requirements.
+
+#### 5.2 Different Generations of Llama
+
+| Model | Representative Variants | Main Characteristics |
+|-------|-------------------------|----------------------|
+| Llama 1 | 7B, 13B, 33B, 65B | Base language modeling and text completion |
+| Llama 2 | 7B, 13B, 70B | Base and chat models |
+| Llama 3 | 8B, 70B | Improved instruction following |
+| Llama 3.1 | 8B, 70B, 405B | Long context, multilingual tasks, tool use |
+| Llama 3.2 | 1B, 3B, 11B, 90B | Lightweight text models and vision models |
+| Llama 3.3 | 70B Instruct | Text-based instruction following |
+| Llama 4 Scout | 17B active / 109B total | Multimodal, mixture-of-experts, long context |
+| Llama 4 Maverick | 17B active / 400B total | Multimodal, mixture-of-experts |
+
+Not every model supports the same input modalities,
+context window, or tool-calling capabilities.
+
+
+#### 5.3 Base Models vs. Instruction-Tuned Models
+
+Llama models are commonly available in two categories.
+
+##### Base Models
+
+Base models are primarily trained for next-token prediction.
+
+They are designed to continue a sequence of text rather
+than necessarily respond as a conversational assistant.
+
+Example:
+
+```text
+Machine learning is a branch of artificial intelligence that
+```
+
+Possible output:
+
+```text
+enables computers to learn patterns from data and make
+predictions without being explicitly programmed for every task.
+```
+
+Few-shot demonstrations can help base models perform
+tasks by establishing a pattern to continue.
+
+##### Instruction-Tuned Models
+
+Instruction-tuned models undergo additional training
+to improve instruction following and assistant-like behavior.
+
+Example:
+
+```text
+Task:
+Explain machine learning.
+
+Requirements:
+- Use simple vocabulary.
+- Provide one practical example.
+- Keep the explanation under 100 words.
+```
+
+Instruction-tuned models are generally more suitable
+for chatbots, question answering, RAG, and AI agents.
+
+##### Comparison
+
+| Feature | Base Model | Instruction-Tuned Model |
+|---------|------------|-------------------------|
+| Primary behavior | Text completion | Instruction following |
+| Chat template | Usually unnecessary | Recommended |
+| System prompt | Not inherently supported as a role | Supported by compatible templates |
+| Few-shot prompting | Useful | Useful |
+| Conversational tasks | Less suitable | More suitable |
+| Further fine-tuning | Supported | Supported |
+| Common application | Language modeling | AI assistants and chatbots |
+
+
+#### 5.4 General Prompt Engineering Template
+
+The following natural-language prompt template can be used
+with instruction-tuned Llama models.
+
+```text
+Role:
+<professional role or assistant identity>
+
+Task:
+<clear task description>
+
+Context:
+<relevant background information>
+
+Input:
+<input data>
+
+Instructions:
+- <instruction 1>
+- <instruction 2>
+
+Constraints:
+- <constraint 1>
+- <constraint 2>
+
+Output Format:
+<expected response format>
+```
+
+This is a human-readable prompt template.
+
+It should not be confused with the model's native chat template,
+which uses model-specific control tokens.
+
+
+#### 5.5 Llama 1 Prompting
+
+##### Prompt Style
+
+- Text-completion-oriented.
+- Relies on patterns in the input.
+- Benefits from few-shot demonstrations.
+- Does not have a universal native assistant chat template.
+
+##### Recommended Structure
+
+```text
+Question: <example question 1>
+Answer: <example answer 1>
+
+Question: <example question 2>
+Answer: <example answer 2>
+
+Question: <new question>
+Answer:
+```
+
+##### Example
+
+```text
+English: Hello
+French: Bonjour
+
+English: Thank you
+French: Merci
+
+English: Good evening
+French:
+```
+
+Expected output:
+
+```text
+Bonsoir
+```
+
+**Key concept:** The model learns the expected continuation
+pattern from examples provided in its input context.
+
+
+#### 5.6 Alpaca-Style Instruction Prompting
+
+Alpaca is an example of an instruction-tuned model derived
+from the original Llama family.
+
+Its instruction format became widely used in early
+open-weight LLM fine-tuning projects.
+
+##### Recommended Structure
+
 ```text
 ### Instruction:
-<task>
+<task description>
 
 ### Input:
 <input data>
 
 ### Response:
+```
+
+##### Example
+
+```text
+### Instruction:
+Classify the sentiment of the following customer review
+as Positive, Negative, or Neutral.
+
+### Input:
+The product quality is excellent and the delivery was fast.
+
+### Response:
+```
+
+Expected output:
+
+```text
+Positive
+```
+
+**Important:** This format is appropriate for models trained
+with Alpaca-style instructions. It is not the official chat
+format for every Llama model.
+
+
+#### 5.7 Llama 2 Chat Prompting
+
+Llama 2 Chat uses instruction delimiters to distinguish
+user instructions and system-level context.
+
+##### Special Tokens and Markers
+
+| Token or Marker | Purpose |
+|-----------------|---------|
+| `<s>` | Beginning of sequence |
+| `</s>` | End of sequence |
+| `[INST]` | Beginning of a user instruction |
+| `[/INST]` | End of a user instruction |
+| `<<SYS>>` | Beginning of system instructions |
+| `<</SYS>>` | End of system instructions |
+
+##### Native Chat Template
+
+```text
+<s>[INST] <<SYS>>
+<system prompt>
+<</SYS>>
+
+<user prompt> [/INST]
+```
+
+##### Example
+
+```text
+<s>[INST] <<SYS>>
+You are a senior Python software engineer.
+Provide concise explanations and practical examples.
+<</SYS>>
+
+Explain the difference between a Python list and a tuple.
+Include one code example for each. [/INST]
+```
+
+Expected output:
+
+```text
+A list is mutable, meaning its elements can be modified.
+
+Example:
+numbers = [1, 2, 3]
+numbers.append(4)
+
+A tuple is immutable, meaning its elements cannot be
+modified after creation.
+
+Example:
+numbers = (1, 2, 3)
+```
+
+##### Multi-Turn Conversation
+
+```text
+<s>[INST] <<SYS>>
+You are a Python programming tutor.
+<</SYS>>
+
+What is a Python list? [/INST]
+A list is an ordered, mutable collection.</s>
+<s>[INST] Can a list contain duplicate elements? [/INST]
+```
+
+Expected output:
+
+```text
+Yes. Python lists can contain duplicate elements.
+```
+
+**Key concept:** Llama 2 Chat uses instruction boundaries
+to distinguish user instructions from assistant responses.
+
+
+#### 5.8 Llama 3 Instruct Prompting
+
+Llama 3 introduced a different chat format that uses
+explicit message-role headers.
+
+##### Special Tokens
+
+| Token | Purpose |
+|-------|---------|
+| `<\|begin_of_text\|>` | Beginning of input |
+| `<\|end_of_text\|>` | End of text sequence |
+| `<\|start_header_id\|>` | Beginning of a message-role header |
+| `<\|end_header_id\|>` | End of a message-role header |
+| `<\|eot_id\|>` | End of a conversation turn |
+
+The backslashes in the table are Markdown escaping,
+not part of the actual special tokens.
+
+##### Native Chat Template
+
+```text
+<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+<system prompt><|eot_id|><|start_header_id|>user<|end_header_id|>
+
+<user prompt><|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 ```
+
+##### Example
+
+```text
+<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+You are a senior machine learning engineer.
+Explain technical concepts clearly and provide practical examples.<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+Explain the difference between supervised and unsupervised learning.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+```
+
+Expected output:
+
+```text
+Supervised learning uses labeled training data.
+
+For example, an email classification model learns
+from emails labeled as spam or not spam.
+
+Unsupervised learning uses unlabeled data to discover
+patterns or groups.
+
+For example, clustering can group customers based
+on similar purchasing behavior.
+```
+
+**Key concept:** Explicit role headers help the model
+distinguish instructions, conversation turns, and generated
+responses.
+
+
+#### 5.9 Llama 3.1 / Llama 3.2 / Llama 3.3 Prompting
+
+These model generations extend the capabilities of the
+Llama 3 family.
+
+They use related chat-template conventions, although
+the exact templates and supported roles can vary by checkpoint.
+
+##### Prompt Style
+
+- Clear and structured instructions.
+- Role-based prompting.
+- Long-context analysis on supported models.
+- Few-shot learning.
+- Contextual grounding.
+- Structured information extraction.
+- Tool calling on compatible models.
+- Image understanding on Llama 3.2 Vision models.
+
+##### Example 1 — Role-Based Prompting
+
+System prompt:
+
+```text
+You are a senior backend software engineer.
+
+Focus on:
+- System architecture
+- Performance
+- Scalability
+- Maintainability
+
+Provide practical technical recommendations.
+```
+
+User prompt:
+
+```text
+An e-commerce website takes eight seconds to return
+product search results.
+
+Identify possible performance bottlenecks and
+recommend solutions.
+```
+
+Expected output:
+
+```text
+Potential bottlenecks:
+1. Slow database queries.
+2. Missing database indexes.
+3. Inefficient search algorithms.
+4. Lack of caching.
+
+Recommendations:
+1. Analyze database query execution plans.
+2. Add appropriate indexes.
+3. Consider a dedicated search engine.
+4. Implement caching for frequent queries.
+```
+
+##### Example 2 — Contextual Prompting for RAG
+
+System prompt:
+
+```text
+You are a company policy assistant.
+
+Answer questions using only the provided documents.
+
+Rules:
+- Cite relevant document IDs.
+- Do not invent information.
+- If the documents do not contain the answer,
+  return "Insufficient information."
+```
+
+User prompt:
+
+```text
+Documents:
+
+[Document 1]
+Employees may work remotely up to three days per week.
+
+[Document 2]
+International remote work requires HR approval.
+
+Question:
+Can employees work remotely from another country?
+```
+
+Expected output:
+
+```text
+Yes, subject to HR approval.
+
+Source: Document 2.
+```
+
+##### Example 3 — Structured Output Prompting
+
+System prompt:
+
+```text
+You are an information extraction assistant.
+
+Return valid JSON only.
+Use null for missing values.
+Do not invent information.
+```
+
+User prompt:
+
+```text
+Extract employee information from the following text.
+
+Input:
+Alice is a 28-year-old software engineer at Google.
+She specializes in Python and machine learning.
+
+Required fields:
+- name
+- age
+- company
+- occupation
+- skills
+- years_of_experience
+```
+
+Expected output:
+
+```json
+{
+    "name": "Alice",
+    "age": 28,
+    "company": "Google",
+    "occupation": "Software Engineer",
+    "skills": [
+        "Python",
+        "Machine Learning"
+    ],
+    "years_of_experience": null
+}
+```
+
+##### Example 4 — Few-Shot Prompting
+
+System prompt:
+
+```text
+You are a customer support ticket classifier.
+
+Return exactly one of the following categories:
+Billing, Technical, Account, Shipping, Other.
+```
+
+User prompt:
+
+```text
+Examples:
+
+Input: I was charged twice.
+Output: Billing
+
+Input: My application keeps crashing.
+Output: Technical
+
+Input: I forgot my password.
+Output: Account
+
+Input: My package has not arrived.
+Output: Shipping
+
+Input: What are your business hours?
+Output: Other
+
+Now classify:
+
+Input: I cannot change my account email address.
+Output:
+```
+
+Expected output:
+
+```text
+Account
+```
+
+**Key concept:** Modern Llama instruction-tuned models
+support many of the same prompt engineering techniques
+used with GPT, Claude, and Gemini.
+
+
+#### 5.10 Llama 4 Scout and Maverick Prompting
+
+Llama 4 introduces a mixture-of-experts (MoE) architecture
+and native processing of text and images.
+
+##### Model Comparison
+
+| Feature | Llama 4 Scout | Llama 4 Maverick |
+|---------|---------------|------------------|
+| Architecture | Mixture-of-Experts | Mixture-of-Experts |
+| Active parameters | 17B | 17B |
+| Total parameters | 109B | 400B |
+| Number of experts | 16 | 128 |
+| Published context window | 10M tokens | 1M tokens |
+| Text input | Yes | Yes |
+| Image input | Yes | Yes |
+| Text output | Yes | Yes |
+
+Actual usable context length depends on the inference
+framework, hardware resources, and deployment configuration.
+
+The active parameter count does not represent the full
+memory requirement for storing all model weights.
+
+##### Prompt Style
+
+- Objective-oriented and instruction-driven.
+- Multimodal prompting using text and images.
+- Long-context document analysis.
+- Structured information extraction.
+- Multilingual prompting.
+- Tool-assisted workflows when supported.
+
+##### Native Chat Template
+
+Llama 4 uses different message-header tokens from Llama 3.
+
+```text
+<|begin_of_text|><|header_start|>system<|header_end|>
+
+<system prompt><|eot|><|header_start|>user<|header_end|>
+
+<user prompt><|eot|><|header_start|>assistant<|header_end|>
+
+```
+
+##### Example 1 — Multimodal Image Understanding
+
+System prompt:
+
+```text
+You are a senior software architect.
+
+Analyze visual diagrams objectively.
+Distinguish visible information from assumptions.
+Do not invent components that are not shown.
+```
+
+User prompt:
+
+```text
+Task:
+Analyze the attached system architecture diagram.
+
+Input:
+<attached architecture image>
+
+Requirements:
+- Identify the visible system components.
+- Explain the connections between components.
+- Describe the data flow.
+- Identify potential performance bottlenecks.
+- Recommend architectural improvements.
+
+Output format:
+1. System components
+2. Data flow
+3. Potential bottlenecks
+4. Recommendations
+```
+
+The actual image must be passed as a multimodal input
+through the inference framework.
+
+Writing an image placeholder in a text prompt does not
+automatically provide visual information.
+
+##### Example 2 — Multimodal Information Extraction
+
+System prompt:
+
+```text
+You are a product specification extraction assistant.
+
+Extract only information visible in the supplied image.
+Return valid JSON.
+Use null for unavailable information.
+```
+
+User prompt:
+
+```text
+Extract product specifications from the attached image.
+
+Required fields:
+- product_name
+- model_number
+- operating_frequency
+- power_consumption
+- dimensions
+- supported_networks
+```
+
+Illustrative output:
+
+```json
+{
+    "product_name": "Wireless Router",
+    "model_number": "AX3000",
+    "operating_frequency": ["2.4 GHz", "5 GHz"],
+    "power_consumption": "12 W",
+    "dimensions": null,
+    "supported_networks": ["Wi-Fi 6"]
+}
+```
+
+##### Example 3 — Long-Context Document Analysis
+
+System prompt:
+
+```text
+You are a software architecture reviewer.
+
+Base your analysis on the supplied documents.
+
+Distinguish documented requirements from assumptions
+and recommendations.
+```
+
+User prompt:
+
+```text
+Task:
+Analyze the provided software design documents.
+
+Requirements:
+- Identify functional requirements.
+- Identify non-functional requirements.
+- Identify architectural decisions.
+- Detect contradictions between documents.
+- Identify missing requirements.
+- Reference relevant document sections.
+
+Output format:
+1. Executive summary
+2. Requirements
+3. Architecture
+4. Inconsistencies
+5. Recommendations
+
+Documents:
+<provided documents>
+```
+
+##### Example 4 — Multilingual Prompting
+
+System prompt:
+
+```text
+You are a multilingual technical translator.
+
+Preserve technical terminology, code, and Markdown.
+Do not introduce information absent from the original text.
+```
+
+User prompt:
+
+```text
+Translate the following technical passage into Chinese:
+
+Retrieval-Augmented Generation improves language model
+responses by retrieving relevant external information
+and incorporating it into the generation context.
+```
+
+Expected output:
+
+```text
+检索增强生成（RAG）通过检索相关的外部信息，
+并将其加入生成上下文，从而改善语言模型的回答。
+```
+
+**Key concept:** Llama 4 extends traditional text-based
+prompting to multimodal and long-context applications.
+
+
+#### 5.11 Function Calling and ReAct Prompting
+
+Supported Llama instruction-tuned models can participate
+in tool-based workflows.
+
+##### System Prompt
+
+```text
+You are a warehouse management agent.
+
+Available tools:
+- get_inventory(product)
+- get_price(product)
+- calculate_total(quantity, price)
+
+Requirements:
+- Check inventory before confirming availability.
+- Obtain pricing using the price tool.
+- Calculate the total using the calculation tool.
+- Do not invent tool observations.
+- Report unavailable tools or failed executions.
+```
+
+##### User Prompt
+
+```text
+Can I purchase 12 laptops from the warehouse?
+
+If available, calculate the total price.
+```
+
+##### Expected Tool Execution
+
+```text
+Action: get_inventory("laptop")
+Observation: 20
+
+Action: get_price("laptop")
+Observation: 899.99
+
+Action: calculate_total(12, 899.99)
+Observation: 10799.88
+```
+
+##### Expected Final Output
+
+```text
+Order Availability: Available
+Requested Quantity: 12
+Available Inventory: 20
+Unit Price: $899.99
+Total Price: $10,799.88
+Projected Remaining Inventory: 8
+```
+
+##### Workflow
+
+```mermaid
+graph TD
+    A[User Prompt] --> B[Llama Model]
+    B --> C{Tool Required?}
+    C -->|Yes| D[Generate Tool Call]
+    D --> E[Execute Python Function]
+    E --> F[Return Tool Observation]
+    F --> B
+    C -->|No| G[Final Response]
+```
+
+The application must register tools, execute the
+selected functions, and return actual observations.
+
+Providing a function description in the prompt does not
+automatically enable function execution.
+
+
+#### 5.12 Comparison of Native Chat Templates
+
+| Model | Native Chat Format |
+|-------|--------------------|
+| Llama 1 Base | Text completion |
+| Alpaca | Instruction / Input / Response |
+| Llama 2 Chat | `[INST]` and `[/INST]` |
+| Llama 3 Instruct | Role headers and end-of-turn tokens |
+| Llama 3.1 Instruct | Llama 3-style headers with tool-related extensions |
+| Llama 3.2 Instruct | Related Llama 3-style templates |
+| Llama 3.3 Instruct | Related Llama 3-style templates |
+| Llama 4 Instruct | Updated role headers and multimodal tokens |
+
+Always inspect the chat template associated with
+the exact checkpoint being deployed.
+
+
+#### 5.13 Automatically Applying Chat Templates
+
+Instead of manually constructing model-specific
+special tokens, developers can use Hugging Face
+Transformers to format messages automatically.
+
+```python
+from transformers import AutoTokenizer
+
+model_name = "meta-llama/Llama-3.2-1B-Instruct"
+
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+messages = [
+    {
+        "role": "system",
+        "content": "You are a senior Python software engineer."
+    },
+    {
+        "role": "user",
+        "content": "Explain how a hash table works."
+    }
+]
+
+formatted_prompt = tokenizer.apply_chat_template(
+    messages,
+    tokenize=False,
+    add_generation_prompt=True
+)
+
+print(formatted_prompt)
+```
+
+Possible formatted prompt:
+
+```text
+<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+You are a senior Python software engineer.<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+Explain how a hash table works.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+```
+
+The exact serialized output depends on the tokenizer's
+chat template and may contain additional metadata.
+
+Developers can inspect the original template using:
+
+```python
+print(tokenizer.chat_template)
+```
+
+##### Important Parameters
+
+| Parameter | Purpose |
+|-----------|---------|
+| `messages` | List of conversation messages |
+| `tokenize=False` | Return the formatted prompt as text |
+| `tokenize=True` | Return tokenized model inputs |
+| `add_generation_prompt=True` | Mark the start of the next assistant response when supported |
+| `return_tensors="pt"` | Return PyTorch tensors |
+
+When tokenizing a previously formatted prompt manually,
+avoid adding duplicate special tokens.
+
+
+#### 5.14 Local Inference Example
+
+The following example demonstrates prompt engineering
+using a locally loaded Llama instruction-tuned model.
+
+```python
+import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+model_name = "meta-llama/Llama-3.2-1B-Instruct"
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+model = AutoModelForCausalLM.from_pretrained(
+    model_name
+).to(device)
+
+model.eval()
+
+messages = [
+    {
+        "role": "system",
+        "content": """
+You are a senior machine learning engineer.
+
+Requirements:
+- Explain technical concepts clearly.
+- Provide practical examples.
+- Keep responses concise.
+"""
+    },
+    {
+        "role": "user",
+        "content": """
+Explain the difference between RAG and fine-tuning.
+Compare their advantages and limitations.
+"""
+    }
+]
+
+inputs = tokenizer.apply_chat_template(
+    messages,
+    tokenize=True,
+    add_generation_prompt=True,
+    return_dict=True,
+    return_tensors="pt"
+).to(device)
+
+with torch.inference_mode():
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=300,
+        do_sample=False,
+        pad_token_id=tokenizer.eos_token_id
+    )
+
+generated_tokens = outputs[
+    0, inputs["input_ids"].shape[-1]:
+]
+
+response = tokenizer.decode(
+    generated_tokens,
+    skip_special_tokens=True
+)
+
+print(response)
+```
+
+##### Prerequisites
+
+- A compatible version of PyTorch.
+- A recent version of Hugging Face Transformers
+  supporting the selected model and chat-template options.
+- Sufficient system memory or GPU memory.
+- Hugging Face account authentication when required.
+- Accepted model license and approved access when required.
+
+##### Important Parameters
+
+| Parameter | Purpose |
+|-----------|---------|
+| `max_new_tokens` | Limits the number of newly generated tokens |
+| `do_sample=False` | Uses greedy decoding rather than random sampling |
+| `temperature` | Controls sampling randomness when sampling is enabled |
+| `top_p` | Controls nucleus sampling |
+| `top_k` | Restricts sampling to the most likely candidate tokens |
+| `skip_special_tokens=True` | Removes special control tokens from decoded text |
+
+
+#### 5.15 Prompt Engineering Pipeline
+
+```mermaid
+graph TD
+    A[System Prompt] --> D[Message List]
+    B[User Prompt] --> D
+    C[Conversation History] --> D
+
+    D --> E[Apply Model Chat Template]
+    E --> F[Formatted Prompt]
+    F --> G[Tokenizer]
+    G --> H[Input Token IDs]
+
+    H --> I[Llama Model]
+    I --> J[Autoregressive Generation]
+    J --> K[Generated Token IDs]
+    K --> L[Decode Tokens]
+    L --> M[Final Response]
+```
+
+This pipeline demonstrates three separate concepts:
+
+1. Prompt Engineering defines the instructions, context,
+   examples, and output requirements.
+
+2. Chat Templating serializes conversational messages
+   into the format expected by a specific model.
+
+3. Tokenization converts the formatted input into
+   token IDs that can be processed by the neural network.
+
+
+#### 5.16 Best Practices for Llama Prompting
+
+- Select an instruction-tuned model for conversational tasks.
+- Use the official chat template of the selected checkpoint.
+- Separate system instructions from user input.
+- Provide clear and unambiguous requirements.
+- Use few-shot examples when necessary.
+- Provide relevant external context for factual tasks.
+- Specify output formats explicitly.
+- Validate JSON and other structured responses.
+- Configure decoding parameters appropriately.
+- Avoid duplicating special tokens.
+- Use multimodal processors for image-based inputs.
+- Register actual tools for function calling.
+- Evaluate prompt performance using representative test cases.
+- Keep track of the exact model version for reproducibility.
+
+
+#### 5.17 Limitations
+
+- Smaller models may struggle with complex instructions.
+- Incorrect chat formatting can negatively affect output quality.
+- Instruction following varies across different checkpoints.
+- Long-context support does not guarantee accurate retrieval.
+- Structured output prompting does not guarantee valid JSON.
+- Local inference requires sufficient computational resources.
+- Multimodal capabilities depend on the selected model.
+- Model-generated tool calls require external execution.
+- Prompt engineering cannot completely eliminate hallucinations.
+- Model usage and redistribution are subject to license terms.
+
 ### 6. DeepSeek-V3 (DeepSeek)
 
 #### Prompt style
