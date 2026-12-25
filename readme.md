@@ -1,5 +1,7 @@
 # LLM DEMO
 ## Table Of Contents
+- [Setup](#setup)
+    - [Clone the Repository](#1-clone-the-repository)
 - [What is LLM](#1-what-is-llm)
     - [Definition of LLM](#definition-of-llm)
     - [Key Components of LLM](#key-components-of-llm)
@@ -80,7 +82,266 @@
 - [Different AI Frameworks](#26-different-ai-frameworks)
     - [The Crossrods of AI Application Development](#the-crossroads-of-ai-application-development)
     - [Langchain](#langchain-the-king-of-deep-customization)
-- [Setup](#setup)
+
+## Setup
+
+### 1. Clone the Repository
+
+```sh
+git clone https://github.com/Ranxin2023/LLM_demo.git
+cd LLM_demo
+```
+
+### 2. Install Dependencies
+
+Install all required Python packages:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Add the Anthropic Python SDK to your existing `requirements.txt` without removing any existing dependencies:
+
+```text
+anthropic
+```
+
+If you only want to install the packages used by the Prompt Engineering Playground:
+
+```sh
+python -m pip install openai anthropic python-dotenv streamlit
+```
+
+Use current compatible SDK versions. If other demonstrations rely on older pinned packages, consider a separate virtual environment for the playground. Run `python -m pip check` to check installed dependency consistency.
+
+### 3. Obtain an OpenAI API Key
+
+Some demonstrations require access to the OpenAI API.
+
+1. Visit the [OpenAI Platform](https://platform.openai.com/).
+2. Sign in or create an account.
+3. Open the [API Keys](https://platform.openai.com/api-keys) page.
+4. Click **Create new secret key**.
+5. Enter a name, such as `LLM_demo`.
+6. Choose the appropriate project and permissions.
+7. Copy the key to a secure location and add it to your local `.env` file.
+
+> **Important:** Save the secret when you create it. If you lose it, create a replacement and revoke the unused key.
+
+References:
+
+- [Where do I find my OpenAI API key?](https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key)
+- [OpenAI API Documentation](https://platform.openai.com/docs/overview)
+
+### 4. Configure OpenAI API Billing
+
+1. Open the [OpenAI Billing Dashboard](https://platform.openai.com/settings/organization/billing/overview).
+2. Set up a payment method or credits if required.
+3. Monitor usage and configure available budget alerts. Do not assume an alert prevents further charges.
+
+OpenAI API billing is separate from ChatGPT subscriptions.
+
+- [API Pricing](https://openai.com/api/pricing/)
+- [Usage Dashboard](https://platform.openai.com/usage)
+
+### 5. Obtain a Claude API Key (Anthropic)
+
+The playground uses the official Anthropic Python SDK to call Claude directly.
+
+1. Open the [Claude Console](https://platform.claude.com/).
+2. Sign in or create an account.
+3. Navigate to the [API Keys](https://platform.claude.com/keys/api-keys) page.
+4. Create a new **Developer API key**.
+5. Name the key, for example `LLM_demo`.
+6. Select a specific workspace that has access to the desired Claude models.
+7. Copy the secret key and store it in your local `.env` file under the name `ANTHROPIC_API_KEY`.
+
+Choose a workspace-scoped developer key for this demo. Organization-wide keys that can access multiple workspaces may require an additional workspace header; the example app does not configure one.
+
+Do not use an Admin API key for model inference.
+
+- [Get your Claude API key](https://platform.claude.com/docs/en/get-api-key)
+- [Developer API keys](https://platform.claude.com/docs/en/manage-claude/api-keys)
+- [Claude Platform Documentation](https://platform.claude.com/docs/en/overview)
+
+### 6. Configure Claude API Billing
+
+1. Open the [Claude Console Billing page](https://platform.claude.com/spending/billing).
+2. Configure billing or use available API credits.
+3. Check the model pricing and monitor API usage.
+
+Claude API usage is billed separately from the Claude chat product. Some eligible subscriptions provide API credits, but do not assume that a paid chat subscription automatically gives unlimited API usage.
+
+- [Claude API Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+- [Claude API and subscription billing](https://support.claude.com/en/articles/9876003-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan)
+
+### 7. Set Up Environment Variables
+
+Create a `.env` file in the project root directory, keeping your existing OpenAI key:
+
+```dotenv
+OPENAI_API_KEY=your_openai_api_key_here
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+```
+
+Replace the placeholders with your actual keys. You only need the API key for the provider you select in the playground.
+
+```text
+LLM_demo/
+├── .env
+├── .gitignore
+├── README.md
+├── requirements.txt
+└── PromptEngineering/
+    ├── app.py
+    └── exercises.md
+```
+
+The SDK clients can load the environment variables using `python-dotenv`:
+
+```python
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+from anthropic import Anthropic
+
+load_dotenv()
+
+# Initialize only clients with configured keys.
+openai_client = OpenAI() if os.getenv("OPENAI_API_KEY") else None
+claude_client = Anthropic() if os.getenv("ANTHROPIC_API_KEY") else None
+```
+
+### 8. Protect Your API Keys
+
+Never hardcode actual keys in Python source files or upload them to GitHub.
+
+Add these entries to `.gitignore`:
+
+```gitignore
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+venv/
+```
+
+An optional `.env.example` file may be committed with empty values:
+
+```dotenv
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+```
+
+If either API key is exposed, revoke it and generate a new one.
+
+- [OpenAI API Key Safety Best Practices](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)
+
+### 9. Verify API Connections
+
+Run each example separately from the repository root. These are real, potentially billable API requests.
+
+#### 9.1 OpenAI API
+
+```python
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+client = OpenAI()
+
+response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[{"role": "user", "content": "Say Hello World!"}],
+    max_completion_tokens=100
+)
+
+print(response.choices[0].message.content)
+```
+
+GPT-4o-mini is retained for the existing exercises. OpenAI lists its retirement date as January 14, 2027; use `gpt-6-luna` afterward or if you do not have access to GPT-4o-mini. The OpenAI branch in the playground also supports GPT-6 Luna.
+
+#### 9.2 Claude API
+
+```python
+from dotenv import load_dotenv
+from anthropic import Anthropic
+
+load_dotenv()
+client = Anthropic()
+
+response = client.messages.create(
+    model="claude-haiku-5-5",
+    max_tokens=1000,
+    system="Return a short greeting.",
+    messages=[{"role": "user", "content": "Say Hello World!"}]
+)
+
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
+```
+
+Illustrative expected answer from either model:
+
+```text
+Hello World!
+```
+
+Claude accepts the system instruction as a top-level `system` parameter. Its message content can contain multiple kinds of blocks; the demo extracts answer text only.
+
+### 10. Run the Prompt Engineering Playground
+
+Replace `PromptEngineering/app.py` with the updated multi-provider version.
+
+From the project root, run:
+
+```sh
+python -m streamlit run PromptEngineering/app.py
+```
+
+Alternatively:
+
+```sh
+streamlit run PromptEngineering/app.py
+```
+
+Open http://localhost:8501.
+
+#### Supported Models
+
+| Provider | Model | API Model ID |
+|---|---|---|
+| OpenAI | GPT-4o-mini (legacy) | `gpt-4o-mini` |
+| OpenAI | GPT-6 Luna | `gpt-6-luna` |
+| Anthropic | Claude Haiku 5.5 | `claude-haiku-5-5` |
+| Anthropic | Claude Sonnet 5.6 | `claude-sonnet-5-6` |
+| Anthropic | Claude Opus 5.6 | `claude-opus-5-6` |
+
+Model catalog checked December 24, 2026. Availability depends on API account access and data-retention settings; Opus 5.6 has additional retention requirements.
+
+- [OpenAI model catalog](https://developers.openai.com/api/docs/models)
+- [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)
+- [Claude model catalog](https://platform.claude.com/docs/en/models/overview)
+- [Claude Messages API](https://platform.claude.com/docs/en/api/python/messages/create)
+
+#### Using the Playground
+
+1. Choose a model in the sidebar.
+2. Enter optional System Prompts A and B.
+3. Enter User Prompts A and B.
+4. Set the output token limit and temperature where available.
+5. Click **Generate and Compare** to produce two responses.
+6. Compare responses, token counts, and latency.
+
+The selected model is used for both prompts in one experiment. To compare GPT and Claude, repeat the same experiment with the other model and record the results.
+
+The temperature slider is available for GPT-4o-mini. The newer Claude models in the menu omit sampling parameters, and the GPT-6 Luna demo uses default sampling settings. Different tokenizers and reasoning settings mean token counts and latency are not directly comparable across providers.
+
+This playground is for text prompt engineering. It does not register or execute external tools.
+
+Practice exercises are available in [exercises.md](PromptEngineering/exercises.md).
 
 ## 1. What is LLM
 ### Definition of LLM
@@ -1915,202 +2176,3 @@ User input → Prompt → LLM → Output
 ## 26Extra. Idea to Prototype
 - **Idea to prototype** is the process of turning a rough idea into a working, testable version of a product as quickly as possible—without trying to make it perfect.
 
-## Setup
-
-### 1. Clone the Repository
-
-```sh
-git clone https://github.com/Ranxin2023/LLM_demo.git
-cd LLM_demo
-```
-
-### 2. Install Dependencies
-
-Install all required Python packages:
-
-```sh
-python -m pip install -r requirements.txt
-```
-
-### 3. Obtain an OpenAI API Key
-
-Some demonstrations in this repository require access
-to the OpenAI API.
-
-Follow these steps to obtain your API key:
-
-1. Visit the [OpenAI Platform](https://platform.openai.com/).
-2. Sign in or create an OpenAI account.
-3. Navigate to the [API Keys](https://platform.openai.com/api-keys) page.
-4. Click **Create new secret key**.
-5. Enter a name for your API key, such as `LLM_demo`.
-6. Select the appropriate project and permissions.
-7. Create the secret key and copy it to a secure location.
-
-> **Important:** The complete API key is only displayed
-> when it is created. If you lose your API key, you will
-> need to generate a new one.
-
-For more information, refer to the official documentation:
-
-- [Where do I find my OpenAI API Key?](https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key)
-- [OpenAI API Documentation](https://platform.openai.com/docs/overview)
-
-### 4. Configure OpenAI API Billing
-
-Before making API requests, ensure that your OpenAI API
-account has sufficient credits or an active billing setup.
-
-1. Navigate to the [Billing Dashboard](https://platform.openai.com/settings/organization/billing/overview).
-2. Add a payment method if required.
-3. Purchase API credits if required.
-4. Configure spending limits to avoid unexpected charges.
-
-Useful links:
-
-- [OpenAI API Pricing](https://openai.com/api/pricing/)
-- [API Usage Dashboard](https://platform.openai.com/usage)
-
-> **Note:** OpenAI API billing is separate from ChatGPT
-> subscriptions. A ChatGPT Plus or Pro subscription does
-> not automatically provide unlimited API access.
-
-### 5. Set Up Environment Variables
-
-Create a `.env` file in the project root directory:
-
-```env
-OPENAI_API_KEY=your_api_key_here
-```
-
-Replace `your_api_key_here` with the actual API key
-obtained from the OpenAI Platform.
-
-The project structure should look like this:
-
-```text
-LLM_demo/
-├── .env
-├── .gitignore
-├── README.md
-├── requirements.txt
-└── PromptEngineering/
-    ├── app.py
-    └── exercises.md
-```
-
-The API key can be loaded in Python using `python-dotenv`:
-
-```python
-import os
-from dotenv import load_dotenv
-from openai import OpenAI
-
-load_dotenv()
-
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
-)
-```
-
-### 6. Protect Your API Key
-
-Never hardcode your API key in Python source files
-or upload it to GitHub.
-
-Add the following entries to your `.gitignore` file:
-
-```gitignore
-.env
-.env.*
-!.env.example
-__pycache__/
-.venv/
-venv/
-```
-
-You can provide a `.env.example` file as a configuration
-template for other developers:
-
-```env
-OPENAI_API_KEY=
-```
-
-The `.env.example` file can be committed to GitHub
-because it does not contain actual credentials.
-
-If your API key is accidentally exposed, revoke it
-immediately and generate a new one.
-
-For more information:
-
-- [OpenAI API Key Safety Best Practices](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)
-
-### 7. Verify the OpenAI API Connection
-
-Run the following Python code to verify that your API
-key and API connection are working correctly:
-
-```python
-import os
-from dotenv import load_dotenv
-from openai import OpenAI
-
-load_dotenv()
-
-api_key = os.getenv("OPENAI_API_KEY")
-
-if not api_key:
-    raise ValueError("OPENAI_API_KEY not found in .env")
-
-client = OpenAI(api_key=api_key)
-
-response = client.chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[
-        {
-            "role": "user",
-            "content": "Say Hello World!"
-        }
-    ]
-)
-
-print(response.choices[0].message.content)
-```
-
-Expected output:
-
-```text
-Hello World!
-```
-
-### 8. Run the Prompt Engineering Playground
-
-Run the following command from the project root:
-
-```sh
-python -m streamlit run PromptEngineering/app.py
-```
-
-Alternatively, if Streamlit is available in your system PATH:
-
-```sh
-streamlit run PromptEngineering/app.py
-```
-
-Open the application in your browser:
-
-http://localhost:8501
-
-The Prompt Engineering Playground allows users to:
-
-- Experiment with different prompting techniques.
-- Compare basic prompts and engineered prompts.
-- Configure model temperature.
-- Configure maximum output tokens.
-- Compare token consumption.
-- Measure inference latency.
-- Evaluate LLM response quality.
-
-Practice exercises are available in
-[exercises.md](PromptEngineering/exercises.md).

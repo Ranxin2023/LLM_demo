@@ -14,7 +14,11 @@
     - [Output Instructions](#4-output-instructions)
     - [How these Elements Work Together](#how-these-elements-work-together)
 - [Model By Model Prompt Engineering](#model-by-model-prompt-engineering)
-    - [GPT Models](#1-gpt-models-openai)
+    - [GPT Models(OpenAI)](#1-gpt-models-openai)
+    - [Claude Models(Anthropic)](#2-claude-models-anthropic)
+    - [Gemini(Google)](#3-gemini-google)
+        - [Prompt Style of Gemini](#prompt-style-of-gemini)
+        - [Recommended Strucuture of Gemini](#recommended-structure-of-gemini)
 - [What Skills Does a Prompt Engineer Need](#what-skills-does-a-prompt-engineer-need)
     - [Familiar with LLMs](#familiarity-with-large-language-models-llms)
     - [Strong Communication Skills](#strong-communication-skills)
@@ -736,6 +740,7 @@ The application uses FastAPI, PostgreSQL, and Redis.
 - Summary of changes.
 - Actual test results and remaining limitations.
 ```
+
 ### 2. Claude Models (Anthropic)
 
 Claude models support a wide variety of tasks, including
@@ -1179,9 +1184,9 @@ Report completed stages, blocked tasks, actual test
 results, and unresolved risks.
 </reporting>
 ```
-### 4. Gemini (Google)
+### 3. Gemini (Google)
 
-#### Prompt Style
+#### Prompt Style of Gemini
 
 - Instruction-driven and task-oriented.
 - Supports structured and concise prompts.
@@ -1195,7 +1200,7 @@ results, and unresolved risks.
 - Supports configurable thinking capabilities on
   supported models.
 
-#### Recommended Structure
+#### Recommended Structure of Gemini
 
 ```text
 Role:
