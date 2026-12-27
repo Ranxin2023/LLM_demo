@@ -14,7 +14,8 @@
     - [Common Examples of LLMs](#common-examples-of-llms)
     - [Classification by Model Arthitecture](#classification-by-model-architecture)
     - [Classification by Model Accessbility](#classification-by-model-accessibility)
-- [Basic Concepts](#2-basic-concepts)
+- [Evolution of LLM](#2-evolution-of-llm)
+- [Basic Concepts](#3-basic-concepts)
     - [Token & Tokenization](#21-token--tokenization)
         - [Token](#token)
         - [Tokenization](#tokenization)
@@ -439,10 +440,116 @@ Practice exercises are available in [exercises.md](PromptEngineering/exercises.m
     - Claude Sonnet → LLM
     - Claude.ai → AI application
 
+## 2. Evolution of LLM
 
-## 2. Basic Concepts
+Large Language Models (LLMs) have evolved from traditional statistical language models into advanced AI systems capable of understanding language, generating content, reasoning, and interacting with external tools.
 
-### 2.1 Token & Tokenization
+Although LLMs have evolved significantly, the **Transformer architecture**, introduced in 2017, remains the dominant foundation of modern LLMs.
+
+### Historical Evolution
+
+| Period | Development | Representative Models / Techniques | Key Improvement |
+| ------ | ----------- | ---------------------------------- | --------------- |
+| Before 2003 | Statistical Language Models | N-gram, Hidden Markov Model (HMM) | Predict words using statistical probabilities |
+| 2003–2012 | Neural Language Models | Feedforward Neural Networks, Word Embeddings | Learn semantic representations of words |
+| 2013–2016 | Sequential Language Models | RNN, LSTM, GRU, Seq2Seq | Capture sequential information and contextual dependencies |
+| 2017 | Transformer | Self-Attention, Multi-Head Attention | Improve contextual understanding and parallel training |
+| 2018–2019 | Pre-trained Language Models | GPT, BERT, GPT-2 | Pre-training and fine-tuning |
+| 2020–2021 | Large-scale Language Models | GPT-3 | Scaling, Zero-shot, Few-shot, In-Context Learning |
+| 2022–2023 | Instruction-tuned and Aligned LLMs | InstructGPT, ChatGPT, SFT, RLHF | Improve instruction following and human alignment |
+| 2023–2024 | Multimodal and Knowledge-Augmented LLMs | GPT-4V, GPT-4o, Gemini, RAG | Process multiple modalities and access external knowledge |
+| 2024–2025 | Reasoning LLMs | OpenAI o1, DeepSeek-R1 | Improve complex reasoning through reinforcement learning and test-time computation |
+| 2025–Present | Agentic AI Systems | AI Agents, MCP, Tool Calling, LangGraph | Perform multi-step tasks and interact with external environments |
+
+### Evolution of Language Model Architectures
+
+- **Statistical Language Models**
+    - N-gram
+    - Hidden Markov Model (HMM)
+
+- **Neural Language Models**
+    - Feedforward Neural Networks (FNN)
+    - Word Embeddings
+
+- **Sequential Neural Networks**
+    - Recurrent Neural Networks (RNN)
+    - Long Short-Term Memory (LSTM)
+    - Gated Recurrent Unit (GRU)
+    - Sequence-to-Sequence (Seq2Seq)
+
+- **Transformer Architecture**
+    - Encoder-Only Transformer
+    - Decoder-Only Transformer
+    - Encoder-Decoder Transformer
+
+- **Modern LLM Architectures**
+    - Dense Transformer
+    - Mixture of Experts (MoE) Transformer
+    - State Space Models (SSMs)
+        - S4
+        - Mamba
+        - Mamba-2
+    - Hybrid Architectures
+        - Transformer + SSM
+        - Transformer + MoE + SSM
+
+### Modern LLM Architectures
+
+| Architecture | Core Mechanism | Representative Models |
+| ------------ | -------------- | --------------------- |
+| Dense Transformer | Self-Attention + Dense FFN | GPT-3, Llama 3, Gemma 3 |
+| MoE Transformer | Self-Attention + Sparse Expert Networks | Mixtral, DeepSeek-V3, DeepSeek-R1, Llama 4 |
+| State Space Model (SSM) | Internal State Updates | S4, Mamba, Mamba-2 |
+| Hybrid Architecture | Attention + State Space Models or other sequence mechanisms | Jamba, Granite 4.0 Hybrid |
+
+### Evolution of Transformer Components
+
+| Component | Original Transformer (2017) | Modern LLMs |
+| --------- | --------------------------- | ----------- |
+| Architecture | Encoder-Decoder | Mostly Decoder-Only for generative LLMs |
+| Attention | Multi-Head Attention (MHA) | MHA, MQA, GQA, MLA |
+| Positional Encoding | Sinusoidal Encoding | RoPE, ALiBi |
+| Normalization | LayerNorm | RMSNorm, LayerNorm |
+| Activation Function | ReLU | SwiGLU, GELU |
+| Feed-Forward Network | Dense FFN | Dense FFN, MoE |
+| Attention Implementation | Standard Attention | FlashAttention |
+| Training | Task-specific Training | Pre-training and Post-training |
+| Input Modality | Text | Text, Image, Audio, Video |
+| Context Length | Relatively Short | Long Context Windows |
+
+### Different Dimensions of Modern LLM Development
+
+| Category | Concepts and Technologies |
+| -------- | ------------------------- |
+| Model Architecture | Transformer, MoE, SSM, Mamba, Hybrid Architecture |
+| Attention Mechanism | Self-Attention, MHA, MQA, GQA, MLA |
+| Pre-training | Autoregressive Language Modeling (AR), Masked Language Modeling (MLM) |
+| Post-training | SFT, RLHF, RLAIF, DPO, GRPO |
+| Fine-tuning | Full Fine-tuning, PEFT, LoRA, QLoRA |
+| Inference Optimization | KV Cache, FlashAttention, Speculative Decoding |
+| Model Compression | Quantization, Pruning, Knowledge Distillation |
+| Reasoning | Chain-of-Thought, Reinforcement Learning, Test-Time Compute |
+| Prompt Engineering | Zero-shot, Few-shot, In-Context Learning |
+| Knowledge Augmentation | RAG, Advanced RAG, Graph RAG, Agentic RAG |
+| Multimodality | Text, Image, Audio, Video |
+| Agentic AI | AI Agents, ReAct, Multi-Agent Systems |
+| External Integration | Function Calling, Tool Calling, MCP |
+| Application Frameworks | LangChain, LangGraph |
+
+### Summary
+
+- Transformer remains the dominant architecture of modern LLMs.
+- MoE improves model scalability through sparse expert activation.
+- SSM provides an alternative approach to sequence modeling.
+- Hybrid architectures combine the advantages of different architectures.
+- Modern LLM development involves improvements in architecture, training, inference, reasoning, and external integration.
+- RAG, reasoning models, and AI agents do not necessarily replace the underlying Transformer architecture.
+
+Note: The historical periods are approximate and overlap. These categories represent educational groupings rather than officially standardized generations of LLMs.
+
+## 3. Basic Concepts
+
+### 3.1 Token & Tokenization
 
 #### Token
 - **Definition**:
@@ -490,7 +597,7 @@ Embedding Layer
 - Different models use different special tokens.
 
 
-### 2.2 Parameters & Hyperparameters
+### 3.2 Parameters & Hyperparameters
 
 #### Parameters
 - Parameters are internal numerical values learned during model training.
@@ -536,7 +643,7 @@ $$
 | Updated by optimizer | Yes, if trainable | Normally no |
 
 
-### 2.3 Embeddings
+### 3.3 Embeddings
 
 #### Embedding
 - Embeddings are high-dimensional numerical vector representations of tokens, sentences, documents, or other data.
@@ -585,7 +692,7 @@ $$
     - Rotary Position Embedding (RoPE)
 
 
-### 2.4 Transformer Architecture
+### 3.4 Transformer Architecture
 
 #### Transformer
 - The Transformer is the foundational architecture of most modern LLMs.
