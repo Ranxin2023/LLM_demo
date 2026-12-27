@@ -1974,93 +1974,665 @@ Action Input: "Albert Einstein"
 | Reasoning           | ↑ **Success rate**, **Win rate**, etc. |
 
 ### 
-## 25. MoE
-### What is Mixture of Experts (MoE)?
-- **Mixture of Experts (MoE)** is a machine learning technique that divides a large neural network into multiple sub-networks (experts).
-- Each expert specializes in a **subset of the input space** or **type of task**, and a **gating network** dynamically decides **which experts to activate** for a given input.
-### Core Idea of Moe
-- Instead of activating the entire neural network for every input (which is computationally expensive), MoE activates **only the relevant experts**.
-- This design **reduces computation cost**, **allows parallelization**, and enables scaling up model parameters without proportionally increasing inference time.
-### How MoE Works
-1. **Overview**
-- A **Mixture of Experts** model divides a large neural network into multiple **expert sub-networks**, each focusing on a **specific subset of input patterns or tasks**.
-- However, instead of using all experts at once, MoE activates **only a few experts** per input using a **gating network (or router)**.
-2. **The Role of the Gating Network**
-- The **gating network** (or router) is a small neural network trained to decide **which experts to activate**.
-- It produces a **probability distribution** over all experts.
-- Only the **Top-K experts** (e.g., 2 out of 8) are selected per input based on these probabilities.
-- Formally:\n
+
+## 25. Mixture of Experts (MoE)
+
+### 25.1 What is Mixture of Experts (MoE)?
+
+- **Mixture of Experts (MoE)** is a neural network architecture
+  that divides part of a large neural network into multiple
+  specialized sub-networks called **experts**.
+- A **gating network (router)** dynamically determines which
+  experts should process each input token.
+- Instead of activating all experts for every token, modern
+  sparse MoE architectures activate only a small subset of
+  experts.
+- This mechanism is known as **Sparse Activation** or
+  **Conditional Computation**.
+
+The primary goal of MoE is to increase model capacity without
+proportionally increasing computational cost.
+
+### 25.2 Core Idea of MoE
+
+Traditional dense neural networks use the same network
+parameters to process every input.
+
+In contrast, MoE introduces multiple expert networks and
+dynamically selects a subset of them for each input token.
+
+For example, suppose an MoE layer contains 8 experts:
+
+- Token A activates Expert 1 and Expert 3.
+- Token B activates Expert 2 and Expert 5.
+- Token C activates Expert 4 and Expert 8.
+
+Each token activates only 2 out of 8 experts.
+
+This allows the model to:
+
+- Increase the total number of parameters.
+- Reduce computation relative to a similarly sized dense model.
+- Learn different representations through different experts.
+- Improve computational efficiency.
+- Scale to hundreds of billions or trillions of parameters.
+
+### 25.3 MoE in Modern Transformer Architecture
+
+MoE does not replace the Transformer architecture.
+
+Instead, it modifies the internal structure of selected
+Transformer blocks by replacing the traditional dense
+Feed-Forward Network (FFN) with a Mixture of Experts layer.
+
+![MoE Transformer Architecture](./images/MOETransformer.svg)
+
+#### Dense Transformer
+
+A typical modern dense Transformer block contains:
+
+```text
+Input
+  ↓
+Normalization
+  ↓
+Self-Attention
+  ↓
+Residual Connection
+  ↓
+Normalization
+  ↓
+Dense Feed-Forward Network (FFN)
+  ↓
+Residual Connection
+  ↓
+Output
+```
+
+Every token passes through the same FFN within a given layer.
+
+#### MoE Transformer
+
+An MoE Transformer replaces selected dense FFNs with
+multiple expert FFNs and a router.
+
+```text
+Input
+  ↓
+Normalization
+  ↓
+Self-Attention
+  ↓
+Residual Connection
+  ↓
+Normalization
+  ↓
+MoE Layer (Router + Experts)
+  ↓
+Residual Connection
+  ↓
+Output
+```
+
+The attention mechanism remains responsible for capturing
+contextual relationships between tokens.
+
+The MoE layer is responsible for dynamically selecting
+expert networks to process each token.
+
+Some architectures combine dense Transformer layers with
+MoE Transformer layers rather than replacing every FFN.
+
+### 25.4 Key Components of MoE
+
+#### 1. Experts
+
+- An expert is an individual neural network, typically a
+  Feed-Forward Network (FFN) inside a Transformer block.
+- Each expert has its own trainable parameters.
+- Different experts may learn different input patterns
+  or feature representations during training.
+- Experts are generally not explicitly assigned to domains
+  such as mathematics, programming, or natural language.
+
+For example, an MoE layer may contain:
+
+```text
+Expert 1 → FFN 1
+Expert 2 → FFN 2
+Expert 3 → FFN 3
+Expert 4 → FFN 4
+...
+Expert N → FFN N
+```
+
+#### 2. Gating Network (Router)
+
+- The router is a trainable component that determines which
+  experts should process a given token.
+- It calculates a routing score for each expert based on
+  the token's hidden representation.
+- These scores determine which experts are activated.
+- Different tokens can be routed to different experts.
+
+#### 3. Top-K Routing
+
+Top-K routing selects the K highest-scoring experts for
+each token.
+
+For example:
+
+| Expert | Routing Probability | Selected |
+| ------ | ------------------- | -------- |
+| Expert 1 | 0.40 | Yes |
+| Expert 2 | 0.10 | No |
+| Expert 3 | 0.30 | Yes |
+| Expert 4 | 0.05 | No |
+| Expert 5 | 0.05 | No |
+| Expert 6 | 0.04 | No |
+| Expert 7 | 0.03 | No |
+| Expert 8 | 0.03 | No |
+
+If K = 2, only Expert 1 and Expert 3 are activated.
+
+The remaining experts do not perform computation for
+this token.
+
+#### 4. Output Aggregation
+
+The outputs of the selected experts are combined using
+their corresponding routing weights.
+
+The aggregated result becomes the output of the MoE layer.
+
+#### 5. Load Balancing
+
+Load balancing prevents the router from sending too many
+tokens to a small number of experts.
+
+Without effective load balancing:
+
+- Some experts may become overloaded.
+- Other experts may remain underutilized.
+- Training efficiency may decrease.
+- Distributed computation may become inefficient.
+
+Modern MoE architectures use auxiliary losses, routing
+constraints, expert bias adjustments, or other techniques
+to encourage balanced expert utilization.
+
+#### 6. Shared Experts (Optional)
+
+Some modern MoE architectures introduce shared experts
+in addition to routed experts.
+
+- **Shared Experts:** Process every token and capture
+  commonly useful representations.
+- **Routed Experts:** Process only the tokens assigned
+  to them by the router.
+
+This approach allows the model to combine shared knowledge
+with specialized representations.
+
+DeepSeek-V2 and DeepSeek-V3 are examples of architectures
+that use shared and routed experts.
+
+### 25.5 How MoE Works
+
+#### Step 1: Input Token Representation
+
+Each input token is represented as a hidden-state vector
+after contextual processing by the attention mechanism.
+
+Let:
+
+$$
+x \in \mathbb{R}^{d}
+$$
+
+where:
+
+- $x$ = input token representation.
+- $d$ = hidden dimension.
+
+#### Step 2: Calculate Routing Scores
+
+The router calculates a score for each expert.
+
+$$
+z = W_g x
+$$
+
+where:
+
+- $W_g$ = trainable router weight matrix.
+- $x$ = input token representation.
+- $z$ = routing logits.
+
+#### Step 3: Calculate Routing Probabilities
+
+A common routing approach applies the softmax function:
 
 $$
 w = \text{softmax}(W_g x)
 $$
-- where:
-    - 𝑥 = input token representation
-    - 𝑊𝑔 = gating network weights
-    - 𝑤 = expert weight vector
-- Then the final output:\n
+
+where:
+
+- $w$ = expert routing probability vector.
+- $w_i$ = routing probability of expert $i$.
+
+Some modern architectures use sigmoid-based routing or
+other routing mechanisms instead of softmax.
+
+#### Step 4: Select Top-K Experts
+
+The router selects the K experts with the highest
+routing scores.
 
 $$
-y = \sum_{i \in \text{Top-K}} w_i \cdot E_i(x)
+S = \text{TopK}(w, K)
 $$
-- where 𝐸𝑖(𝑥) is the output of expert 𝑖.
-- This ensures **sparse activation**, meaning only a few experts work at a time, keeping computations efficient.
 
-3. **Sparsity = Efficiency + Scale**
-- In a normal dense neural network:
-    - Every input goes through **every neuron** or **every layer**.
-    - Computation cost scales with model size.
-- In a **Mixture of Experts** model:
-    - Only a small number of experts (e.g., 2 of 64) are active for each token.
-    - Thus, even with **hundreds of billions of parameters**, computation per token remains roughly constant.
-### How MoE makes LLMs improve the efficiency of LLM
-1. **Sparsity (conditional computation)**
-- In a dense Transformer, every token passes through every FFN in every layer.
-2. **Capacity ↑ without compute ↑**
-- Because only K experts run, you can scale to **hundreds of billions/trillions of params** while keeping **FLOPs per token roughly constant**.
-- This yields **higher representational power** (more specialists) at **similar inference cost** to a smaller dense model.
-3. **Specialization improves quality-per-FLOP**
-- 
-### How does LLM use MoE?
-1. **Why LLMs Use MoE**
-- Large Language Models (LLMs) like GPT-4, Mixtral, and Switch Transformer have **hundreds of billions** (or even **trillions**) of parameters.
-- The challenge:
-    - Training and running all parameters at once is **computationally** and **financially massive**.
-    - Not all neurons or layers are needed for every input token.
-    - Many tokens require **specialized processing** (e.g., code vs. poetry vs. math).
-- **Solution → Mixture of Experts (MoE)**:
-    - LLMs integrate MoE to increase capacity (number of parameters) **without increasing inference cost**.
+where:
 
-2. **Where MoE Fits Inside an LLM**
-- In a typical Transformer-based LLM, each layer has:
-```css
-[ Multi-Head Attention ] → [ Feed-Forward Network (FFN) ]
+- $S$ = set of selected experts.
+- $K$ = number of experts activated per token.
 
+For example:
+
+```text
+Total Experts: 8
+Top-K: 2
+
+Selected Experts:
+Expert 1
+Expert 3
 ```
-- LLMs **replace the dense FFN block** with a **Mixture of Experts (MoE)** block.
-```css
-Input → Attention → MoE Layer (Experts + Gating) → Output
 
+#### Step 5: Normalize Selected Expert Weights
+
+In architectures that renormalize the selected routing
+weights:
+
+$$
+\hat{w}_i =
+\frac{w_i}{\sum_{j \in S} w_j}
+$$
+
+For example:
+
+```text
+Expert 1: 0.40
+Expert 3: 0.30
 ```
-3. **How It Works (Step-by-Step)(Similar with what has already been showed above)**
-4. **Real-World Examples in LLMs**
 
-| **Model**                            | **Architecture**            | **Active Experts per Token** | **Notes**                                                  |
-| ------------------------------------ | --------------------------- | ---------------------------- | ------------------------------------------------------ |
-| **Google Switch Transformer (2021)** | 1.6T parameters, 64 experts | 1 expert per token           | First large-scale MoE LLM                              |
-| **GLaM (Google, 2021)**              | 1.2T parameters             | 2 experts per token          | Balanced routing improves diversity                    |
-| **Mistral Mixtral 8×7B (2024)**      | 8 experts × 7B each         | 2 experts per token          | Efficient open-weight MoE LLM                          |
-| **DeepSeek-V2 (2024)**               | 236B total                  | 2–4 experts per token        | Specialized experts for coding, math                   |
-| **GPT-4 (rumored)**                  | MoE-based                   | Unknown                      | Believed to route tokens across multiple expert towers |
+After normalization:
 
-5. **Why This Is So Powerful**
+$$
+\hat{w}_1 = \frac{0.40}{0.40 + 0.30}
+\approx 0.5714
+$$
 
-| Advantage             | Explanation                                                                    |
-| --------------------- | ------------------------------------------------------------------------------ |
-| **Scalable capacity** | You can scale to trillions of parameters without increasing compute per token. |
-| **Specialization**    | Different experts learn domain-specific skills (math, code, logic, dialogue).  |
-| **Efficiency**        | Only a few experts are active → lower inference cost.                          |
-| **Parallelism**       | Experts can run concurrently on different GPUs or TPUs.                        |
+$$
+\hat{w}_3 = \frac{0.30}{0.40 + 0.30}
+\approx 0.4286
+$$
+
+The normalized weights sum to 1.
+
+The exact normalization strategy depends on the
+MoE architecture.
+
+#### Step 6: Execute Selected Experts
+
+Only the selected experts process the input token.
+
+$$
+E_1(x), E_3(x)
+$$
+
+where:
+
+- $E_i(x)$ = output of expert $i$.
+- Each expert is an independently parameterized network.
+
+#### Step 7: Aggregate Expert Outputs
+
+The final output is the weighted combination of the
+selected expert outputs.
+
+$$
+y = \sum_{i \in S} \hat{w}_i E_i(x)
+$$
+
+For the previous example:
+
+$$
+y = 0.5714 E_1(x) + 0.4286 E_3(x)
+$$
+
+This mechanism enables sparse computation because only
+a subset of experts is executed for each token.
+
+### 25.6 Dense Transformer vs. MoE Transformer
+
+| Feature | Dense Transformer | MoE Transformer |
+| ------- | ----------------- | --------------- |
+| Core Architecture | Transformer | Transformer |
+| Attention | Self-Attention | Self-Attention |
+| FFN Structure | Single dense FFN per layer | Multiple expert FFNs in MoE layers |
+| Routing Network | No | Yes |
+| Expert Selection | No | Yes |
+| Parameter Activation | Dense | Partially sparse |
+| Computation | Uses the same FFN for every token | Uses selected expert FFNs |
+| Scalability | Compute increases with model size | Capacity can grow faster than active compute |
+| Memory Requirements | Depends on model size | Can be high due to total expert parameters |
+| Distributed Training | Relatively straightforward | More complex |
+| Examples | GPT-3, Llama 3 | Mixtral, DeepSeek-V3, Llama 4 |
+
+### 25.7 Why MoE Improves LLM Efficiency
+
+#### 1. Sparse Activation (Conditional Computation)
+
+In a dense Transformer, every token is processed by the
+same dense FFN in each layer.
+
+In an MoE Transformer, only selected expert FFNs process
+each token.
+
+For example:
+
+```text
+Total Experts: 64
+Active Experts per Token: 2
+```
+
+Only 2 out of 64 routed experts are activated for a token.
+
+$$
+\text{Expert Activation Ratio}
+= \frac{2}{64} \times 100\%
+= 3.125\%
+$$
+
+This percentage refers only to routed experts, not the
+entire model.
+
+Other components, such as attention, normalization,
+shared experts, and output layers, still perform
+computation.
+
+#### 2. Total Parameters vs. Active Parameters
+
+MoE introduces an important distinction between total
+parameters and active parameters.
+
+- **Total Parameters:** All parameters stored in the model,
+  including all experts.
+- **Active Parameters:** Parameters involved in processing
+  a particular token.
+
+For example, consider DeepSeek-V3:
+
+| Parameter Type | Size |
+| -------------- | ---- |
+| Total Parameters | 671B |
+| Active Parameters per Token | 37B |
+
+$$
+\text{Active Parameter Ratio}
+= \frac{37}{671} \times 100\%
+\approx 5.51\%
+$$
+
+DeepSeek-V3 therefore activates approximately 5.5% of
+its total parameters per token.
+
+However, this does not mean that the model only requires
+memory for 37B parameters.
+
+The complete model's weights generally need to be stored
+or made accessible across the deployment infrastructure.
+
+#### 3. Increase Capacity Without Proportional Compute Growth
+
+Suppose each expert contains P parameters, and the
+MoE layer contains N experts.
+
+The total expert parameters are approximately:
+
+$$
+P_{\text{total}} = N \times P
+$$
+
+If only K experts are activated per token:
+
+$$
+P_{\text{active}} = K \times P
+$$
+
+For example:
+
+| Total Experts | Active Experts | Total Expert Parameters | Active Expert Parameters |
+| ------------- | -------------- | ----------------------- | ------------------------ |
+| 8 | 2 | 8B | 2B |
+| 16 | 2 | 16B | 2B |
+| 32 | 2 | 32B | 2B |
+| 64 | 2 | 64B | 2B |
+| 128 | 2 | 128B | 2B |
+
+Assuming each expert contains 1B parameters and the
+number of active experts remains fixed.
+
+The total model capacity increases while the active
+expert parameters remain approximately constant.
+
+However, routing, memory, and communication overhead
+may still increase.
+
+#### 4. Learned Expert Specialization
+
+Different experts may learn to process different
+types of input patterns.
+
+For example, experts may become more responsive to:
+
+- Mathematical expressions.
+- Programming syntax.
+- Multilingual text.
+- Natural language patterns.
+- Specific semantic or syntactic structures.
+
+This specialization emerges during training rather than
+being manually assigned.
+
+Effective specialization can improve model quality
+relative to the amount of computation performed.
+
+#### 5. Expert Parallelism
+
+Different experts can be distributed across multiple
+GPUs or other accelerators.
+
+For example:
+
+```text
+GPU 1 → Experts 1–4
+GPU 2 → Experts 5–8
+GPU 3 → Experts 9–12
+GPU 4 → Experts 13–16
+```
+
+The router determines which experts should process
+each token, and the system dispatches tokens to the
+appropriate devices.
+
+This technique is known as **Expert Parallelism (EP)**.
+
+It allows large MoE models to scale across distributed
+computing infrastructure.
+
+However, transferring tokens between devices introduces
+additional communication overhead.
+
+### 25.8 Real-World Examples of MoE LLMs
+
+| Model | Release Year | Total Parameters | Active Parameters per Token | Architecture |
+| ----- | ------------ | ---------------- | --------------------------- | ------------ |
+| Switch Transformer | 2021 | Up to 1.6T | Variant-dependent | Top-1 MoE |
+| GLaM | 2021 | 1.2T | 97B | Top-2 MoE |
+| Mixtral 8x7B | 2023 | 46.7B | 12.9B | Top-2 MoE |
+| Mixtral 8x22B | 2024 | 141B | 39B | Top-2 MoE |
+| DeepSeek-V2 | 2024 | 236B | 21B | Shared + Routed Experts |
+| DeepSeek-V3 | 2024 | 671B | 37B | Shared + Routed Experts |
+| DeepSeek-R1 | 2025 | 671B | 37B | MoE Reasoning Model |
+| Llama 4 Scout | 2025 | 109B | 17B | MoE Transformer |
+| Llama 4 Maverick | 2025 | 400B | 17B | MoE Transformer |
+| Qwen3-235B-A22B | 2025 | 235B | 22B | MoE Transformer |
+
+Note:
+
+- The table contains representative publicly documented
+  MoE models rather than an exhaustive list.
+- Active parameter counts are approximate and may be
+  calculated differently across architectures.
+- DeepSeek-R1 refers to the full-size model, not its
+  smaller distilled variants.
+- The detailed architecture of proprietary models such
+  as GPT-4 has not been officially disclosed.
+
+### 25.9 Advantages of MoE
+
+| Advantage | Explanation |
+| --------- | ----------- |
+| Computational Efficiency | Only selected experts are executed for each token. |
+| Scalable Capacity | Total parameters can increase without proportional growth in active computation. |
+| Learned Specialization | Different experts can learn different input representations. |
+| Quality per FLOP | Can improve model quality relative to computational cost. |
+| Expert Parallelism | Experts can be distributed across multiple devices. |
+| Flexible Architecture | Can be combined with attention, SSMs, and hybrid architectures. |
+
+### 25.10 Challenges and Limitations of MoE
+
+#### 1. High Memory Requirements
+
+Although only a subset of experts is activated per token,
+the complete model still contains all expert parameters.
+
+Therefore, large MoE models may require substantial
+memory and distributed infrastructure.
+
+#### 2. Load Imbalance
+
+The router may assign too many tokens to certain experts
+while leaving other experts underutilized.
+
+This can reduce training efficiency and create
+computational bottlenecks.
+
+#### 3. Communication Overhead
+
+When experts are distributed across multiple GPUs,
+tokens must be transferred between devices.
+
+This introduces additional communication costs,
+particularly during large-scale distributed training.
+
+#### 4. Training Complexity
+
+MoE models introduce additional challenges involving:
+
+- Router optimization.
+- Expert load balancing.
+- Distributed training.
+- Expert utilization.
+- Training stability.
+
+#### 5. Deployment Complexity
+
+MoE models may require more sophisticated infrastructure
+than dense models because of their large total parameter
+counts and dynamic expert routing.
+
+#### 6. Inference Latency
+
+Lower active computation does not always guarantee
+lower inference latency.
+
+Actual inference performance depends on:
+
+- Hardware architecture.
+- Memory bandwidth.
+- Batch size.
+- Expert distribution.
+- Routing efficiency.
+- Communication overhead.
+
+### 25.11 MoE and Other Modern LLM Technologies
+
+MoE is not a replacement for Transformer, Attention,
+or State Space Models.
+
+These technologies address different aspects of
+language model architecture.
+
+| Technology | Primary Purpose |
+| ---------- | --------------- |
+| Transformer | Overall neural network architecture |
+| Self-Attention | Capture contextual relationships between tokens |
+| MoE | Increase capacity through sparse expert computation |
+| SSM | Process sequences through internal state updates |
+| Mamba | Selective and efficient state-space modeling |
+| Hybrid Architecture | Combine attention and alternative sequence mechanisms |
+| FlashAttention | Improve attention computation efficiency |
+| KV Cache | Avoid repeated key and value computations during generation |
+| Quantization | Reduce numerical precision and memory requirements |
+| Knowledge Distillation | Transfer knowledge from a teacher model to a student model |
+
+For example, a modern LLM can combine:
+
+```text
+Transformer
+    + Grouped-Query Attention (GQA)
+    + Rotary Position Embedding (RoPE)
+    + Mixture of Experts (MoE)
+    + RMSNorm
+    + FlashAttention
+    + KV Cache
+    + Quantization
+```
+
+These technologies are complementary rather than
+mutually exclusive.
+
+### 25.12 Summary
+
+Mixture of Experts (MoE) is an important architectural
+technique used in modern Large Language Models.
+
+Its core idea is to separate model capacity from
+active computational cost through conditional computation.
+
+- Dense models use the same network parameters for
+  every token within a layer.
+- MoE models dynamically select a subset of experts
+  for each token.
+- The router determines which experts are activated.
+- Selected expert outputs are combined to produce
+  the final output.
+- MoE increases model capacity without proportionally
+  increasing active computation.
+- MoE introduces additional memory, routing, communication,
+  and deployment challenges.
+
+In modern Transformer-based LLMs, MoE typically replaces
+selected dense Feed-Forward Networks (FFNs) with multiple
+expert networks.
+
+The Transformer remains the underlying architecture,
+while MoE provides a more scalable approach to
+parameter utilization and computation.
 
 ## 26. Different AI Frameworks
 ### The Crossroads of AI Application Development:
