@@ -1,7 +1,7 @@
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-from dotenv import load_dotenv
 from contextlib import redirect_stdout
+
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 prompt_v1 = "Summarize this article."
@@ -15,6 +15,6 @@ def iterate_refine_prompt():
         print(f"\nVersion {version} Output:\n{result.content}")
         
 def redirect_refinement_output():
-    with open("../output_results/refinement_and_optimize.txt", "w", encoding="utf-8") as f:
+    with open("../output_results/refinement_and_optimize.txt", "w", encoding="utf-8") as f:  # noqa: SIM117
         with redirect_stdout(f):
             iterate_refine_prompt()

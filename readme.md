@@ -15,18 +15,21 @@
     - [Classification by Model Arthitecture](#classification-by-model-architecture)
     - [Classification by Model Accessbility](#classification-by-model-accessibility)
 - [Evolution of LLM](#2-evolution-of-llm)
+    - [Historical Evolution](#historical-evolution)
+    - [Evolution of Language Model Architectures](#evolution-of-language-model-architectures)
+    - [Modern LLM Architectures](#modern-llm-architectures)
 - [Basic Concepts](#3-basic-concepts)
-    - [Token & Tokenization](#21-token--tokenization)
+    - [Token & Tokenization](#31-token--tokenization)
         - [Token](#token)
         - [Tokenization](#tokenization)
-    - [Parameters & Hyperparameters](#22-parameters--hyperparameters)
+    - [Parameters & Hyperparameters](#32-parameters--hyperparameters)
         - [Parameters](#parameters)
         - [Hyperparameters](#hyperparameters)
         - [Parameters vs HyperParameters](#parameters-vs-hyperparameters)
-    - [Embeddings](#23-embeddings)
+    - [Embeddings](#33-embeddings)
         - [Embedding](#embedding)
         - [Embedding Space](#embedding-space)
-    - [Transformer Architecture](#24-transformer-architecture)
+    - [Transformer Architecture](#34-transformer-architecture)
         - [Transformer](#transformer)
         - [Encoder & Decoder](#encoder--decoder)
         - [Attention Mechanism](#attention-mechanism)
@@ -47,9 +50,9 @@
         - [Context Window](#context-window)
         - [Prompt Engineering](#prompt-engineering)
         - [Context Engineering](#context-engineering)
-- [Transformers](#3-transformers)
-- [Common pre-training objectives for LLM](#4-what-are-some-common-pre-training-objectives-for-llms-and-how-do-they-work)
-- [How do you Measure the Performance of an LLM](#5-how-do-you-measure-the-performance-of-an-llm)
+- [Transformers](#4-transformers)
+- [Common pre-training objectives for LLM](#5-what-are-some-common-pre-training-objectives-for-llms-and-how-do-they-work)
+- [How do you Measure the Performance of an LLM](#6-how-do-you-measure-the-performance-of-an-llm)
     - [Perplexity](#51--perplexity)
     - [Accuray](#42--accuracy)
     - [F1 Score](#43-f1-score)
@@ -730,7 +733,7 @@ $$
 - They encode contextual information about tokens.
 
 
-### 2.5 Model Output & Probability
+### 3.5 Model Output & Probability
 
 #### Logits
 - Logits are raw, unnormalized scores produced by a model.
@@ -789,7 +792,7 @@ Token Selection
 ```
 
 
-### 2.6 Model Training
+### 3.6 Model Training
 
 #### Pre-training
 - The initial training stage in which a model learns general language patterns from large datasets.
@@ -863,7 +866,7 @@ Repeat
 ```
 
 
-### 2.7 Model Types
+### 3.7 Model Types
 
 #### Foundation Model
 - A model trained on broad datasets that can be adapted to many downstream tasks.
@@ -887,7 +890,7 @@ Repeat
 | Example | Llama 3 Base | Llama 3 Instruct |
 
 
-### 2.8 Inference & Text Generation
+### 3.8 Inference & Text Generation
 
 #### Inference
 - Inference is the process of using a trained model to generate predictions or responses.
@@ -956,7 +959,7 @@ Final Response
 ```
 
 
-### 2.9 Prompt & Context
+### 3.9 Prompt & Context
 
 #### Prompt
 - A prompt is the input text or instruction provided to an LLM.
@@ -996,7 +999,7 @@ Final Response
 | Examples | Few-Shot Prompting | RAG, Memory, Tool Results |
 
 
-### 2.10 Evaluation Metrics
+### 3.10 Evaluation Metrics
 
 #### Perplexity
 - Measures how well a language model predicts a sequence.
@@ -1096,7 +1099,7 @@ $$
 | ROUGE | Text Overlap | Higher |
 
 
-### 2.11 Inference Performance
+### 3.11 Inference Performance
 
 #### Latency
 - Measures the time required to process a request.
@@ -1128,7 +1131,7 @@ $$
 - Measures the average time required to generate each subsequent output token after the first token.
 - Lower TPOT generally means faster text generation.
 
-#### Summary
+#### Summary of Inference Performance
 
 | Metric | Measures | Desired Value |
 |---|---|---|
@@ -1139,7 +1142,7 @@ $$
 | TPOT | Time per Generated Token | Lower |
 
 
-### 2.12 Model Limitations
+### 3.12 Model Limitations
 
 #### Hallucination
 - Occurs when an LLM generates fabricated or unsupported information.
@@ -1215,18 +1218,19 @@ Final Answer
     - Automated Workflows
     - AI Agents
 
-## [3. Transformers](./Transformer/readme.md)
-## 4. What are some common pre-training objectives for LLMs, and how do they work?
-### 4.1  Masked Language Modeling (MLM)
+## [4. Transformers](./Transformer/readme.md)
+
+## 5. What are some common pre-training objectives for LLMs, and how do they work?
+### 5.1  Masked Language Modeling (MLM)
 - **Used in models like**: BERT, RoBERTa
 - **How it works**:
     - Random tokens in a sentence are masked (replaced with `[MASK]`).
     - The model is trained to predict the masked word using both left and right context (i.e., it's **bidirectional**).
-### 4.2 Autoregressive Language Modeling (AR)
+### 5.2 Autoregressive Language Modeling (AR)
 - **Used in models like**: GPT, GPT-2, GPT-3, GPT-4
 
 
-## 5. How do you measure the performance of an LLM?
+## 6. How do you measure the performance of an LLM?
 ### 5.1 🔢 Perplexity
 - **definition**:
 Perplexity is a measurement of how well a language model predicts a sequence. It is the exponential of the average negative log-likelihood of the predicted tokens.
@@ -1299,7 +1303,7 @@ F1=(2*Precision*Recall)/(Precision+Recall)
 | **BLEU**       | Quality of generated vs reference text | Translation, generation | Higher        |
 | **ROUGE**      | Overlap with human summaries           | Summarization           | Higher        |
 
-## 5. Techniques for Controlling the Output of an LLM
+## 7. Techniques for Controlling the Output of an LLM
 These methods let developers influence how a model responds, balancing between randomness, relevance, creativity, and determinism.
 ### 5.1 🔥 Temperature
 #### **What it does:** 
@@ -1438,7 +1442,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 - **Output Quality Hyperparameters**: Used to fine-tune generation style
     - **Repetition penalty** → prevents the model from looping phrases
 
-## 7. How can you incorporate external knowledge into an LLM?
+## 9. How can you incorporate external knowledge into an LLM?
 - LLMs (Large Language Models) are trained on vast corpora of text, but their knowledge is static — limited to what they saw during training.
 - To make them useful in **real-world**, **dynamic**, or **domain-specific applications**, we can inject external knowledge in several ways:
 ### 7.1 Knowledge Graph Integration
@@ -1562,7 +1566,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 2. **Custom Behavior Control** – Tailors model tone, format, and reasoning style for specialized applications.
 3. **Offline Operation** – Once trained, fine-tuned models can operate without external knowledge sources.
 
-## 8. [RAG](./RAG/README.md)
+## 10. [RAG](./RAG/README.md)
 
 ## 11. How can bias in prompt-based learning be mitigated?
 ### 1. Prompt Calibration

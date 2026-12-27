@@ -1,10 +1,11 @@
 # ----------------------------
 # COMPLEX A/B TESTING DEMO
 # ----------------------------
+from contextlib import redirect_stdout
+
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from sklearn.metrics.pairwise import cosine_similarity
-from dotenv import load_dotenv
-from contextlib import redirect_stdout
 
 load_dotenv()
 # Initialize LLM and embedding model
