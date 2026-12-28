@@ -18,6 +18,8 @@
     - [Historical Evolution](#historical-evolution)
     - [Evolution of Language Model Architectures](#evolution-of-language-model-architectures)
     - [Modern LLM Architectures](#modern-llm-architectures)
+    - [Evolution of Transformer Components](#evolution-of-transformer-components)
+    - [Different Dimensions of Modern LLM Development](#different-dimensions-of-modern-llm-development)
 - [Basic Concepts](#3-basic-concepts)
     - [Token & Tokenization](#31-token--tokenization)
         - [Token](#token)
@@ -35,17 +37,22 @@
         - [Attention Mechanism](#attention-mechanism)
         - [Self-Attention](#self-attention)
         - [Hidden States](#hidden-states)
-    - [Model Output & Probability](#25-model-output--probability)
+    - [Model Output & Probability](#35-model-output--probability)
         - [Logits](#logits)
         - [Softmax](#softmax)
-    - [Model Training](#26-model-training)
+        - [Temperature](#temperature)
+    - [Model Training](#36-model-training)
         - [Pre-Training](#pre-training)
         - [Post-Training](#post-training)
         - [Fine-Tuning](#fine-tuning)
         - [Loss Function](#loss-function)
         - [Gradient Descent](#gradient-descent)
         - [BackPropagation](#backpropagation)
-    - [Prompt & Context](#29-prompt--context)
+    - [Model Types](#37-model-types)
+    - [Inference & Text Generation](#38-inference--text-generation)
+        - [Inference](#inference)
+        - [Autoregressive Generation](#autoregressive-generation)
+    - [Prompt & Context](#39-prompt--context)
         - [Prompt](#prompt)
         - [Context Window](#context-window)
         - [Prompt Engineering](#prompt-engineering)
@@ -58,13 +65,20 @@
     - [F1 Score](#43-f1-score)
     - [BLUE](#44-bleu-bilingual-evaluation-understudy-score)
     - [ROUGE](#45-rouge-recall-oriented-understudy-for-gisting-evaluation)
-- [Techiques for controlling the out of an LLM](#5-techniques-for-controlling-the-output-of-an-llm)
-- [Hyperparameters](#6-hyperparameters)
-- [How can you incorporate external knowledge into an LLM](#7-how-can-you-incorporate-external-knowledge-into-an-llm)
-    - [Knowledge Graph](#71-knowledge-graph-integration)
-    - [RAG](#72-rag)
-    - [Fine Tuning](#73-fine-tuning-with-domain-specific-data)
-    - [Prompt Engineering](#74-prompt-engineering)
+- [Techiques for controlling the out of an LLM](#7-techniques-for-controlling-the-output-of-an-llm)
+    - [Temperature](#71--temperature)
+    - [Top K Sampling](#72--top-k-sampling)
+    - [Top P Sampling](#73-top-p-sampling)
+- [Hyperparameters](#8-hyperparameters)
+    - [What are LLM Parameters](#what-are-llm-parameters)
+    - [How LLM Parameters are Learned](#how-llm-parameters-are-learned)
+    - [What are Hyperparameters](#what-are-hyperparameters)
+    - [Relationship between Parameters and Hyperparameters](#relationship-between-parameters-and-hyperparameters)
+- [How can you incorporate external knowledge into an LLM](#9-how-can-you-incorporate-external-knowledge-into-an-llm)
+    - [Knowledge Graph](#91-knowledge-graph-integration)
+    - [RAG](#92-rag)
+    - [Fine Tuning](#93-fine-tuning-with-domain-specific-data)
+    - [Prompt Engineering](#94-prompt-engineering)
 - [Comparison Between RAG and Fine-tuning](#7extra-comparison-between-rag-and-fine-tuning)
 - [RAG](#8-rag)
 - [How can bias in prompt-based learning be mitigated?](#11-how-can-bias-in-prompt-based-learning-be-mitigated)
@@ -958,7 +972,6 @@ Stopping Condition
 Final Response
 ```
 
-
 ### 3.9 Prompt & Context
 
 #### Prompt
@@ -1086,7 +1099,7 @@ $$
     - ROUGE-2: Bigram Overlap
     - ROUGE-L: Longest Common Subsequence
 
-#### Summary
+#### Summary of Evaluation Metrics
 
 | Metric | Purpose | Desired Value |
 |---|---|---|
@@ -1171,7 +1184,7 @@ $$
     - Freezing Selected Parameters
 
 
-### 2.13 LLM Application Concepts
+### 3.13 LLM Application Concepts
 
 #### Grounding
 - Connects model-generated responses to supporting external information.
@@ -1231,7 +1244,7 @@ Final Answer
 
 
 ## 6. How do you measure the performance of an LLM?
-### 5.1 🔢 Perplexity
+### 6.1 🔢 Perplexity
 - **definition**:
 Perplexity is a measurement of how well a language model predicts a sequence. It is the exponential of the average negative log-likelihood of the predicted tokens.
 - **formula**:
@@ -1242,14 +1255,14 @@ Perplexity = *e*^Loss
 - **Use Case**:
     - Commonly used for **language modeling** and **text generation** tasks.
 
-### 5.2 🧮 Accuracy
+### 6.2 🧮 Accuracy
 - **definition**:
 Accuracy is the ratio of **correct predictions to total predictions**. It is commonly used in classification tasks (e.g., sentiment analysis, text classification).
 - **formula**:
 Accuracy = Number of Correct Predictions / Total Predictions
 - **Interpretation**:
     - A higher accuracy value indicates better performance, though it can be misleading on **imbalanced datasets** (where some labels dominate).
-### 5.3 F1 Score
+### 6.3 F1 Score
 - **definition**:
 F1 Score is the **harmonic mean** of Precision and Recall. It is especially useful for imbalanced datasets.
 
@@ -1260,7 +1273,7 @@ F1 Score is the **harmonic mean** of Precision and Recall. It is especially usef
 - **formula**:
 F1=(2*Precision*Recall)/(Precision+Recall)
 
-### 5.4 BLEU (Bilingual Evaluation Understudy) Score
+### 6.4 BLEU (Bilingual Evaluation Understudy) Score
 #### **Definition**:
 - BLEU measures how close the model-generated text is to one or more **reference translations**.
 - It evaluates **machine translation** and **text generation** quality by comparing overlapping **n-grams** (word sequences).
@@ -1277,7 +1290,7 @@ F1=(2*Precision*Recall)/(Precision+Recall)
 #### Use Case:
 - Commonly used in **machine translation**, **text summarization**, and **paraphrasing models**.
 
-### 5.5 ROUGE (Recall-Oriented Understudy for Gisting Evaluation)
+### 6.5 ROUGE (Recall-Oriented Understudy for Gisting Evaluation)
 - **Definition**
     - ROUGE measures the overlap between **generated text** and **reference text**.
     - It’s primarily used for **summarization** and **text generation** tasks.
@@ -1305,7 +1318,7 @@ F1=(2*Precision*Recall)/(Precision+Recall)
 
 ## 7. Techniques for Controlling the Output of an LLM
 These methods let developers influence how a model responds, balancing between randomness, relevance, creativity, and determinism.
-### 5.1 🔥 Temperature
+### 7.1 🔥 Temperature
 #### **What it does:** 
 Controls the level of randomness in token selection.
 #### How it works:
@@ -1329,12 +1342,12 @@ During generation, the model uses probabilities to decide the next token. Temper
     - The output is **more imaginative and colorful**.
     - Words like "Emerald galaxies", "ink-black canvas" indicate a **creative leap**.
 
-### 5.2 🎯 Top-K Sampling
+### 7.2 🎯 Top-K Sampling
 - **What it does**: Restricts the token selection pool to the **top K most probable tokens** at each generation step.
 - **How it works**: If `top_k=50`, the model only chooses from the top 50 most likely next tokens rather than considering all options.
 
 
-### 5.3 Top-p Sampling
+### 7.3 Top-p Sampling
 #### 🔍 What Is Top-P Sampling?
 Top-P sampling chooses from the smallest set of tokens whose cumulative probability exceeds the threshold p. Lower values restrict choice to high-confidence tokens; higher values allow more diverse token selection.
 
@@ -1348,7 +1361,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 - 0.8 
     - **Summary**: Output starts to diversify — adds some background explanation.
 
-## 6. Hyperparameters
+## 8. Hyperparameters
 ### What are LLM Parameters?
 - **Parameters** are the internal values of a model that are **learned automatically during training**.
 - They define how the model interprets input and produces output.
@@ -1445,7 +1458,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 ## 9. How can you incorporate external knowledge into an LLM?
 - LLMs (Large Language Models) are trained on vast corpora of text, but their knowledge is static — limited to what they saw during training.
 - To make them useful in **real-world**, **dynamic**, or **domain-specific applications**, we can inject external knowledge in several ways:
-### 7.1 Knowledge Graph Integration
+### 9.1 Knowledge Graph Integration
 #### 🧠 What Are Knowledge Graphs?
 - A **Knowledge Graph (KG)** is a structured representation of information that uses graph-based data structures to describe how different entities (like people, places, or things) are connected to one another.
 - It serves as a **knowledge base** that represents facts in the form of nodes and edges:
@@ -1481,7 +1494,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
     - **KGs**: Store verified, structured facts and relationships.
     - **Together**: The model can **ground its responses in truth**, **explain relationships**, and **perform reasoning** (e.g., "Who was Einstein’s student who also won a Nobel Prize?").
 
-#### Summary
+#### Summary Of Knowledge Graphs
 
 | **Feature**                | **Description**                                    | **Example**                           |
 | -------------------------- | -------------------------------------------------- | ------------------------------------- |
@@ -1490,7 +1503,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 | **Scalability**            | Can handle billions of facts from multiple sources | Google Knowledge Graph                |
 | **Examples**               | Google Knowledge Graph, Wikidata                   | Billions of entity triples            |
 
-### 7.2 RAG
+### 9.2 RAG
 #### Concept
 - RAG combines **retrieval** (finding relevant data) with **generation** (LLM producing output).
 - When the user asks a question, the system first retrieves documents or passages from a **vector database(VDB)** — such as FAISS or Chroma — and then **feeds those retrieved chunks** into the prompt context for the LLM to generate a grounded answer.
@@ -1500,7 +1513,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 3. Retrieve similar chunks using cosine similarity.
 4. Pass retrieved chunks + question → LLM for response.
 
-### 7.3 Fine-Tuning with Domain-Specific Data
+### 9.3 Fine-Tuning with Domain-Specific Data
 - **Concept**:
     - Fine-tuning allows an LLM to specialize in a specific domain — for example, medical terminology, legal reasoning, or software engineering — by training it further on curated datasets.
     - This approach **changes model weights** to integrate domain expertise permanently.
@@ -1509,7 +1522,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 2. Format it properly (JSONL for supervised fine-tuning).
 3. Train the model using frameworks like Hugging Face Transformers.
 
-### 7.4 Prompt Engineering
+### 9.4 Prompt Engineering
 #### 🧩 Definition and Core Concepts
 - Prompt engineering is the **art and science of designing prompts**—structured questions or instructions—to guide an AI model, especially a Large Language Model (LLM), toward a desired output.
 - It acts as the **interface between human intent and machine output**, determining how clearly the model understands and executes a task.
@@ -1536,7 +1549,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 - During fine-tuning, these parameters adjust how the model responds to instructions.
 - While users can’t modify parameters directly, understanding their role helps interpret **model bias**, **style**, and **confidence**.
 
-## 7Extra. Comparison between RAG and Fine-tuning
+## 10. Comparison between RAG and Fine-tuning
 - Both **Fine-Tuning** and **Retrieval-Augmented Generation (RAG)** are powerful strategies for adapting and improving Large Language Models (LLMs).
 - They differ in **how** they enhance model performance and **when** each is best used.
 #### Concept Overview:
@@ -1566,9 +1579,9 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 2. **Custom Behavior Control** – Tailors model tone, format, and reasoning style for specialized applications.
 3. **Offline Operation** – Once trained, fine-tuned models can operate without external knowledge sources.
 
-## 10. [RAG](./RAG/README.md)
+## 11. [RAG](./RAG/README.md)
 
-## 11. How can bias in prompt-based learning be mitigated?
+## 12. How can bias in prompt-based learning be mitigated?
 ### 1. Prompt Calibration
 - This involves carefully designing and testing prompts so that the LLM produces balanced, unbiased responses.
 - For example, if a model tends to associate certain professions with specific genders, you can test multiple prompt formulations and adjust phrasing to reduce bias.
@@ -1587,6 +1600,7 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
     - Use paraphrasing or back-translation to diversify data linguistically.
 
 ## [13. Fine-Tuning](./FineTuning/readme.md)
+
 ## 14. Model Evaluation
 ### Modern LLM Evaluation Summary
 #### 1. “LLM metrics measure output quality across dimensions like correctness and relevance”
