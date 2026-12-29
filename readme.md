@@ -79,8 +79,8 @@
     - [RAG](#92-rag)
     - [Fine Tuning](#93-fine-tuning-with-domain-specific-data)
     - [Prompt Engineering](#94-prompt-engineering)
-- [Comparison Between RAG and Fine-tuning](#7extra-comparison-between-rag-and-fine-tuning)
-- [RAG](#8-rag)
+- [Comparison Between RAG and Fine-tuning](#10-comparison-between-rag-and-fine-tuning)
+- [RAG](#11-rag)
 - [How can bias in prompt-based learning be mitigated?](#11-how-can-bias-in-prompt-based-learning-be-mitigated)
 - [Fine Tuning](#13-fine-tuning)
 - [Model Evaluation](#14-model-evaluation)
@@ -378,6 +378,7 @@ Practice exercises are available in [exercises.md](PromptEngineering/exercises.m
     - It has **billions of parameters** (learned weights),
     - It is trained on **massive datasets**, and
     - It requires **high computational power** to train.
+
 ### Key Components of LLM
 1. **Model Architecture (Transformer)**
 - The **Transformer** is the foundation of all modern LLMs.
@@ -1549,35 +1550,773 @@ Top-P sampling chooses from the smallest set of tokens whose cumulative probabil
 - During fine-tuning, these parameters adjust how the model responds to instructions.
 - While users can’t modify parameters directly, understanding their role helps interpret **model bias**, **style**, and **confidence**.
 
-## 10. Comparison between RAG and Fine-tuning
+## 10. Comparison between RAG and Fine-Tuning
+
 - Both **Fine-Tuning** and **Retrieval-Augmented Generation (RAG)** are powerful strategies for adapting and improving Large Language Models (LLMs).
-- They differ in **how** they enhance model performance and **when** each is best used.
-#### Concept Overview:
-| Aspect               | **Fine-Tuning**                                                                                                 | **Retrieval-Augmented Generation (RAG)**                                                                             |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Definition**       | Involves retraining a pre-trained model on domain-specific labeled data to specialize it for a particular task. | Combines a retriever (that fetches relevant external information) with a generator (that produces the final output). |
-| **Goal**             | Embed new knowledge *inside* model weights.                                                                     | Provide up-to-date or specialized knowledge *from external sources* without retraining.                              |
-| **Knowledge Source** | Static — knowledge becomes part of model parameters after training.                                             | Dynamic — knowledge retrieved in real time from databases or documents.                                              |
-| **Example Use**      | A medical chatbot trained specifically on clinical notes.                                                       | A legal assistant retrieving the latest laws and case summaries.                                                     |
+- They differ in **how** they enhance model performance, **where** knowledge is stored, and **when** each is best used.
+- Fine-tuning improves the model by modifying its trainable parameters, while RAG improves the model's responses by providing relevant external information during inference.
+- These two approaches are not mutually exclusive and can be combined to build more powerful and reliable LLM applications.
+
+#### 📌 Concept Overview
+
+| Aspect | **Fine-Tuning** | **Retrieval-Augmented Generation (RAG)** |
+| --- | --- | --- |
+| **Definition** | Further trains a pre-trained model on task-specific or domain-specific data. | Combines information retrieval with language generation. |
+| **Primary Goal** | Adapt model behavior, capabilities, and task performance. | Provide relevant, accurate, and up-to-date knowledge. |
+| **Knowledge Source** | Parametric knowledge stored in model weights. | Non-parametric knowledge stored in external sources. |
+| **Knowledge Storage** | Model parameters or trained adapters. | Databases, documents, knowledge graphs, and APIs. |
+| **Model Parameters** | Modified during training. | Usually unchanged. |
+| **Knowledge Updates** | Usually requires additional training. | Update the external knowledge base or index. |
+| **Training Required** | Yes. | Usually not for the generator. |
+| **Data Requirements** | High-quality training examples. | Relevant documents or structured information. |
+| **Training Cost** | Moderate to high, depending on the method. | Generally lower because generator retraining is unnecessary. |
+| **Inference Cost** | Standard model inference cost. | Additional retrieval and context-processing costs. |
+| **Inference Latency** | Usually lower without external retrieval. | Potentially higher due to retrieval and reranking. |
+| **Hallucination Mitigation** | Can improve task-specific accuracy but does not guarantee factual correctness. | Can reduce hallucinations through external evidence. |
+| **Explainability** | Difficult to identify where specific knowledge originated. | Can provide references and source citations. |
+| **Customization** | Strong control over behavior, style, and output format. | Strong control over the information supplied to the model. |
+| **Maintenance** | Dataset management, retraining, and model versioning. | Knowledge base management, indexing, and retrieval optimization. |
+| **Example Use** | Sentiment classification or specialized customer support. | Legal assistants retrieving the latest laws and regulations. |
 
 #### ⚙️ How Each Works
-- **Fine-Tuning Process**:
-1. Gather a **labeled dataset** relevant to the domain (e.g., customer support dialogues).
-2. Use supervised training to adjust model weights.
-3. Evaluate and deploy the fine-tuned model for consistent, domain-specific tasks.
-- **RAG Process**:
-1. **Retriever** component searches a vector database or knowledge graph for relevant context.
-2. The retrieved information is inserted into the model prompt.
-3. The **generator** (LLM) uses this context to produce a more factual and context-aware response.
+
+##### Fine-Tuning Process
+
+1. Select a suitable **pre-trained model**.
+2. Gather a high-quality **training dataset** relevant to the target task or domain.
+3. Preprocess and tokenize the training data.
+4. Perform training to adjust model parameters using techniques such as:
+    - Full Fine-Tuning
+    - Parameter-Efficient Fine-Tuning (PEFT)
+    - LoRA
+    - QLoRA
+5. Evaluate the fine-tuned model using a separate validation or test dataset.
+6. Deploy the fine-tuned model for consistent, specialized tasks.
+
+```mermaid
+flowchart TD
+    A["Pre-trained LLM"] --> C["Fine-Tuning"]
+    B["Task-Specific Training Dataset"] --> C
+    C --> D["Loss Calculation"]
+    D --> E["Backpropagation and Parameter Updates"]
+    E --> F["Fine-Tuned LLM"]
+    F --> G["Task-Specific Response"]
+
+    style C fill:#7c3aed,color:#fff
+    style E fill:#7c3aed,color:#fff
+    style F fill:#2563eb,color:#fff
+```
+
+- Fine-tuning adapts the model during the **training stage**.
+- The resulting model contains updated weights or trained adapters.
+- During inference, the model uses its learned capabilities to generate responses.
+
+##### RAG Process
+
+1. Collect external information from documents, databases, websites, or APIs.
+2. Split documents into smaller chunks when appropriate.
+3. Convert document chunks into embeddings and store them in a vector database for dense retrieval.
+4. Receive a user query.
+5. Retrieve relevant documents using:
+    - Semantic Search
+    - Keyword Search
+    - Hybrid Search
+    - Knowledge Graph Retrieval
+6. Optionally rerank the retrieved documents to improve relevance.
+7. Insert the retrieved information into the model prompt.
+8. Generate a context-aware response using the LLM.
+
+```mermaid
+flowchart TD
+    A["External Documents"] --> B["Document Chunking"]
+    B --> C["Embedding Model"]
+    C --> D["Vector Database"]
+
+    E["User Query"] --> F["Retriever"]
+    D --> F
+    F --> G["Relevant Documents"]
+    G --> H["Augmented Prompt"]
+    E --> H
+    H --> I["Pre-trained LLM"]
+    I --> J["Grounded Response"]
+
+    style D fill:#2563eb,color:#fff
+    style F fill:#16a34a,color:#fff
+    style H fill:#16a34a,color:#fff
+    style I fill:#7c3aed,color:#fff
+```
+
+- RAG augments the model during the **inference stage**.
+- The generator's parameters usually remain unchanged.
+- The model generates responses using both its internal knowledge and retrieved external information.
+
+#### 🧬 Fundamental Difference: Parametric vs. Non-Parametric Knowledge
+
+##### Parametric Knowledge (Fine-Tuning)
+
+- Knowledge and learned patterns are encoded within the model's parameters.
+- During training, the model adjusts its weights through backpropagation and gradient descent.
+- The model learns statistical patterns, relationships, behaviors, and task-specific capabilities.
+- Specific facts cannot be easily located, edited, or removed from model parameters.
+- Knowledge may become outdated after training.
+- Fine-tuning can introduce new knowledge, but it is not a reliable substitute for an external knowledge database.
+
+##### Non-Parametric Knowledge (RAG)
+
+- Knowledge is stored outside the model.
+- The model accesses relevant information dynamically during inference.
+- Knowledge can be added, updated, or deleted without retraining the generator.
+- Retrieved information can be inspected, verified, and cited.
+- The model's response quality depends heavily on the quality of the retrieved information.
+
+| Knowledge Type | **Parametric Knowledge** | **Non-Parametric Knowledge** |
+| --- | --- | --- |
+| **Storage** | Model weights | External knowledge base |
+| **Access** | Forward propagation | Information retrieval |
+| **Modification** | Additional training | Database or index updates |
+| **Traceability** | Difficult | Relatively easy |
+| **Knowledge Freshness** | Depends on training | Depends on external sources |
+| **Example** | Learned language patterns | Company policy documents |
+
+```mermaid
+flowchart LR
+    A["LLM Knowledge"] --> B["Parametric Knowledge"]
+    A --> C["Non-Parametric Knowledge"]
+
+    B --> D["Model Weights"]
+    B --> E["Learned Patterns"]
+    B --> F["Fine-Tuning"]
+
+    C --> G["External Documents"]
+    C --> H["Databases and APIs"]
+    C --> I["RAG"]
+
+    style B fill:#7c3aed,color:#fff
+    style C fill:#16a34a,color:#fff
+```
 
 #### ⚡ Key Benefits of RAG
-1. **Dynamic Knowledge Integration** – RAG can access real-time or evolving information from external databases, APIs, or documents.
-2. **Contextual Relevance** – It enhances model outputs by adding retrieved evidence or context directly into prompts.
-3. **Versatility** – Works well across diverse or open-ended tasks where fine-tuning data might be limited or unavailable.
+
+1. **Dynamic Knowledge Integration**
+    - RAG can access real-time or evolving information from external databases, APIs, or documents.
+    - It reduces the limitations caused by a model's training knowledge cutoff.
+
+2. **Contextual Relevance**
+    - Enhances model outputs by adding retrieved evidence or context directly into prompts.
+    - Provides information relevant to the user's specific question.
+
+3. **Versatility**
+    - Works well across diverse or open-ended tasks where fine-tuning data might be limited or unavailable.
+    - A single LLM can access multiple knowledge bases.
+
+4. **Hallucination Mitigation**
+    - Reduces the model's reliance on potentially inaccurate internal knowledge.
+    - Encourages the model to generate responses based on external evidence.
+    - Allows the model to acknowledge insufficient information.
+
+5. **Cost-Effective Knowledge Updates**
+    - Updating knowledge generally does not require expensive model retraining.
+    - Developers can add, remove, or modify documents independently.
+
+6. **Explainability and Traceability**
+    - Responses can include citations, document names, URLs, or page numbers.
+    - Users can verify the information against its original sources.
+
+7. **Access to Private and Proprietary Data**
+    - Enables LLMs to access internal company documents, technical manuals, and confidential knowledge bases.
+    - Document-level access control can restrict retrieval according to user permissions.
+
+8. **Model Independence**
+    - The external knowledge base can often be reused across different LLMs.
+    - Developers can upgrade the generator without rebuilding the entire knowledge base, provided the retrieval system remains compatible.
+
 #### 🧠 Key Benefits of Fine-Tuning
-1. **Deep Domain Specialization** – Embeds domain-specific knowledge directly into model parameters.
-2. **Custom Behavior Control** – Tailors model tone, format, and reasoning style for specialized applications.
-3. **Offline Operation** – Once trained, fine-tuned models can operate without external knowledge sources.
+
+1. **Deep Domain Specialization**
+    - Adapts the model to domain-specific terminology, patterns, and tasks.
+    - Improves performance in specialized fields such as finance, healthcare, and software engineering.
+
+2. **Custom Behavior Control**
+    - Tailors model tone, format, instruction-following behavior, and response style.
+    - Helps produce consistent outputs across similar requests.
+
+3. **Offline Operation**
+    - Locally deployed fine-tuned models can operate without external knowledge sources or internet access.
+    - Useful in environments with limited connectivity or strict data requirements.
+
+4. **Improved Task-Specific Performance**
+    - Can improve performance on well-defined tasks such as:
+        - Sentiment Analysis
+        - Named Entity Recognition (NER)
+        - Text Classification
+        - Information Extraction
+        - Code Generation
+        - Structured Output Generation
+
+5. **Reduced Prompt Complexity**
+    - Repeated instructions and demonstrations can be learned during training.
+    - Reduces the need for long system prompts and extensive few-shot examples.
+
+6. **Lower Retrieval Overhead**
+    - Does not require document retrieval, reranking, or external database queries for tasks that can be completed directly.
+    - Can reduce inference latency and input token consumption.
+
+7. **Parameter-Efficient Adaptation**
+    - Techniques such as LoRA and QLoRA reduce the computational and memory requirements of fine-tuning.
+    - Multiple task-specific adapters can be maintained for a single base model.
+
+8. **Consistent Output Format**
+    - Can train models to follow specific output structures such as JSON, XML, or standardized reports.
+    - Particularly useful for integrating LLMs into automated software pipelines.
+    - Strict schema compliance may still require constrained decoding or output validation.
+
+#### ⚠️ Limitations of RAG
+
+| Limitation | Explanation |
+| --- | --- |
+| **Retrieval Quality Dependency** | Incorrect or irrelevant documents may lead to incorrect responses. |
+| **Additional Latency** | Retrieval, reranking, and context processing introduce extra computation. |
+| **Context Window Limitations** | Only a limited amount of retrieved information can be supplied to the LLM. |
+| **Infrastructure Complexity** | Requires document processing, indexing, retrieval systems, and monitoring. |
+| **Knowledge Base Quality** | Outdated, incomplete, or contradictory documents can reduce response accuracy. |
+| **Context Noise** | Too much irrelevant information may distract the model. |
+| **Prompt Injection** | Retrieved documents may contain malicious instructions that manipulate model behavior. |
+| **Limited Behavior Adaptation** | RAG does not directly improve the model's underlying learned capabilities. |
+| **Retrieval Failure** | The required information may exist in the knowledge base but fail to be retrieved. |
+| **Multi-Hop Complexity** | Complex questions may require information from multiple documents or retrieval steps. |
+
+#### ⚠️ Limitations of Fine-Tuning
+
+| Limitation | Explanation |
+| --- | --- |
+| **Training Cost** | Full fine-tuning may require significant GPU resources and training time. |
+| **Data Requirements** | Requires sufficient high-quality and representative training examples. |
+| **Catastrophic Forgetting** | The model may lose previously learned capabilities while adapting to new tasks. |
+| **Overfitting** | The model may memorize training examples instead of generalizing to unseen inputs. |
+| **Knowledge Staleness** | Learned information may become outdated over time. |
+| **Difficult Knowledge Removal** | Removing specific learned information from model parameters is challenging. |
+| **Limited Explainability** | It is difficult to trace generated information back to individual training examples. |
+| **Hallucination** | Fine-tuned models can still generate inaccurate or fabricated information. |
+| **Data Memorization** | Sensitive training information may be memorized and exposed. |
+| **Model Maintenance** | Changes in requirements may require additional training and evaluation. |
+
+#### 🔍 Practical Example: Company Customer Support Chatbot
+
+Suppose a company wants to build an AI chatbot that answers questions about its products, refund policies, and customer support procedures.
+
+##### Initial Company Policy
+
+```text
+Customers can request a refund within 30 days of purchase.
+```
+
+##### Updated Company Policy
+
+```text
+Customers can request a refund within 60 days of purchase.
+```
+
+##### User Question
+
+```text
+Can I request a refund after 45 days?
+```
+
+##### 🧠 Fine-Tuning Approach
+
+- Train the model using thousands of customer support conversations.
+- Teach the model how to respond professionally and politely.
+- Teach the model to follow standardized customer support procedures.
+- Improve intent classification and structured response generation.
+
+**Possible Model Output:**
+
+```text
+No. Customers can only request a refund within 30 days of purchase.
+```
+
+**Explanation:**
+
+- The model may rely on outdated knowledge learned during training.
+- The model does not automatically know that the company has updated its refund policy.
+- Additional training or external context may be required to incorporate the updated policy.
+
+##### ⚡ RAG Approach
+
+- Store product documentation, refund policies, and FAQs in an external knowledge base.
+- Retrieve relevant information whenever a customer asks a question.
+- Update the knowledge base whenever company policies change.
+- Generate responses based on the retrieved information.
+
+**Possible Model Output:**
+
+```text
+Yes. According to the updated refund policy, customers can request
+a refund within 60 days of purchase.
+```
+
+**Explanation:**
+
+- The retriever successfully retrieves the updated refund policy.
+- The LLM generates its response based on the retrieved information.
+- No additional generator training is required.
+
+##### Comparison of Results
+
+| Aspect | Fine-Tuning | RAG |
+| --- | --- | --- |
+| **Knowledge Used** | Original 30-day refund policy | Updated 60-day refund policy |
+| **Possible Response** | No | Yes |
+| **Knowledge Freshness** | Outdated | Up-to-date |
+| **Additional Training** | May be required | Not required |
+| **Source Verification** | Difficult | Can reference the updated policy |
+
+- These are illustrative outputs, assuming the fine-tuned model has not been updated and the RAG system successfully retrieves the latest policy.
+- Neither approach guarantees a correct response.
+
+##### Conclusion
+
+- Fine-tuning is more suitable for teaching the chatbot **how to respond**.
+- RAG is more suitable for providing the chatbot with **what information to respond with**.
+
+#### 🎯 When Should You Use RAG?
+
+RAG is generally more suitable when:
+
+| Scenario | Reason |
+| --- | --- |
+| **Frequently Changing Information** | Knowledge can be updated without retraining. |
+| **Enterprise Knowledge Bases** | Can retrieve private company documents. |
+| **Legal and Regulatory Assistants** | Can retrieve updated regulations and laws. |
+| **Research Assistants** | Can retrieve relevant papers and provide citations. |
+| **Product Documentation Assistants** | Can access the latest technical specifications. |
+| **Customer Support Knowledge Systems** | Can retrieve current policies and FAQs. |
+| **Large Document Collections** | Avoids attempting to memorize every document through training. |
+| **Fact-Checking Applications** | Provides external evidence for verification. |
+
+**Common Examples:**
+
+- Chatbots that answer questions about internal company policies.
+- AI assistants that retrieve information from technical documentation.
+- Research assistants that summarize academic papers.
+- Legal assistants that retrieve relevant laws and regulations.
+- Financial assistants that access current financial reports.
+- Customer support assistants that access product information.
+
+#### 🎯 When Should You Use Fine-Tuning?
+
+Fine-tuning is generally more suitable when:
+
+| Scenario | Reason |
+| --- | --- |
+| **Specialized Text Classification** | Learns task-specific classification patterns. |
+| **Domain-Specific Terminology** | Adapts the model to specialized language. |
+| **Consistent Output Formatting** | Learns desired response structures. |
+| **Custom Writing Style** | Adapts tone, vocabulary, and response patterns. |
+| **Information Extraction** | Learns how to identify specific entities and relationships. |
+| **Repetitive Tasks** | Reduces the need for repeated prompt instructions. |
+| **Specialized Instruction Following** | Improves performance on specific instructions. |
+| **Offline Applications** | Locally deployed models can operate independently. |
+
+**Common Examples:**
+
+- Sentiment analysis models.
+- Spam detection models.
+- Medical entity recognition systems.
+- Customer intent classification systems.
+- Models that generate standardized reports.
+- Coding assistants that follow company-specific coding conventions.
+- Models that generate responses in a specific writing style.
+
+#### 🔀 Hybrid Approach: Combining RAG and Fine-Tuning
+
+##### What Is the Hybrid Approach?
+
+- RAG and Fine-Tuning are **complementary rather than competing techniques**.
+- A hybrid approach combines the behavioral adaptation of fine-tuning with the dynamic knowledge retrieval capabilities of RAG.
+- This approach is particularly useful for complex enterprise LLM applications.
+- Fine-tuning improves the model's task-specific capabilities, while RAG supplies relevant external knowledge during inference.
+
+##### Hybrid Architecture
+
+```mermaid
+flowchart TD
+    subgraph Training["Training Stage"]
+        A["Pre-trained LLM"] --> C["Fine-Tuning"]
+        B["Task-Specific Training Dataset"] --> C
+        C --> D["Fine-Tuned LLM"]
+    end
+
+    subgraph Retrieval["Retrieval Stage"]
+        E["User Query"] --> G["Retriever"]
+        F["External Knowledge Base"] --> G
+        G --> H["Relevant Documents"]
+    end
+
+    subgraph Generation["Generation Stage"]
+        E --> I["Augmented Prompt"]
+        H --> I
+        I --> J["Fine-Tuned Generator"]
+        D --> J
+        J --> K["Final Grounded Response"]
+    end
+
+    style C fill:#7c3aed,color:#fff
+    style D fill:#7c3aed,color:#fff
+    style G fill:#16a34a,color:#fff
+    style H fill:#16a34a,color:#fff
+    style J fill:#2563eb,color:#fff
+```
+
+##### How the Hybrid Approach Works
+
+1. Fine-tune a pre-trained model on high-quality task-specific examples.
+2. Build an external knowledge base containing relevant documents.
+3. Retrieve relevant information based on the user's query.
+4. Insert the retrieved context into the fine-tuned model's prompt.
+5. Generate a response using both learned task-specific capabilities and external knowledge.
+
+##### Example Applications
+
+| Application | Fine-Tuning Component | RAG Component |
+| --- | --- | --- |
+| **Medical Assistant** | Medical terminology and structured response generation | Medical literature and clinical guidelines |
+| **Legal Assistant** | Legal document analysis and writing style | Current laws, regulations, and court cases |
+| **Financial Assistant** | Financial analysis and report formatting | Market data and financial reports |
+| **Coding Assistant** | Coding conventions and output patterns | Latest API documentation and internal repositories |
+| **Customer Support** | Professional tone and support procedures | Product information and current company policies |
+| **Educational Assistant** | Teaching style and instructional behavior | Textbooks and course materials |
+
+##### Benefits of the Hybrid Approach
+
+1. **Improved Domain Specialization**
+    - Fine-tuning improves task-specific behavior and capabilities.
+
+2. **Dynamic Knowledge Access**
+    - RAG provides relevant and updated information.
+
+3. **Reduced Hallucination**
+    - Retrieved evidence can ground model responses.
+
+4. **Consistent Responses**
+    - Fine-tuning improves response style and structure.
+
+5. **Flexible Maintenance**
+    - Knowledge and model behavior can be updated separately.
+
+6. **Improved Context Utilization**
+    - Fine-tuning can teach the model how to use retrieved context effectively.
+    - The model can be trained to cite sources and acknowledge insufficient evidence.
+
+##### Limitations of the Hybrid Approach
+
+- Higher overall system complexity.
+- Requires both training and retrieval infrastructure.
+- More complicated evaluation and debugging.
+- Additional development and maintenance costs.
+- The fine-tuned model may still ignore or contradict retrieved information unless trained and evaluated appropriately.
+- Errors can originate from either the retrieval system or the fine-tuned generator.
+
+#### 📊 Cost and Performance Comparison
+
+| Factor | RAG | Full Fine-Tuning | LoRA / QLoRA |
+| --- | --- | --- | --- |
+| **Initial Training Cost** | Low or none for generator | High | Low to moderate |
+| **GPU Requirements for Adaptation** | Usually low | High | Lower |
+| **External Storage** | Required | Not necessarily | Not necessarily |
+| **Inference Latency** | Retrieval overhead | Standard inference | Usually close to base model |
+| **Input Token Consumption** | Often higher | Potentially lower | Potentially lower |
+| **Knowledge Update Cost** | Usually low | Potentially high | Moderate |
+| **Behavioral Customization** | Limited | High | High |
+| **Knowledge Freshness** | Depends on external sources | Depends on training | Depends on training |
+| **Source Citations** | Supported | Not inherent | Not inherent |
+| **Infrastructure Requirements** | Retrieval and knowledge storage | Training and model serving | Adapter training and model serving |
+| **Maintenance** | Document and index updates | Model retraining and versioning | Adapter retraining and versioning |
+
+- The actual cost depends on:
+    - Model size
+    - Training dataset size
+    - Document collection size
+    - Query volume
+    - Context length
+    - Hardware resources
+    - Infrastructure and implementation
+
+- RAG is not always cheaper than fine-tuning.
+- For applications with extremely high query volumes, retrieval and additional input tokens may create significant long-term inference costs.
+- Fine-tuning may have a higher initial cost but potentially lower per-query costs for certain repetitive tasks.
+
+#### 🧪 Evaluation Metrics
+
+RAG and Fine-Tuning require different evaluation strategies because they improve different aspects of an LLM system.
+
+##### RAG Evaluation Metrics
+
+| Metric | Description |
+| --- | --- |
+| **Recall@K** | Measures how many relevant documents are retrieved among the top K results. |
+| **Precision@K** | Measures the proportion of retrieved documents that are relevant. |
+| **MRR (Mean Reciprocal Rank)** | Measures how highly the first relevant result is ranked. |
+| **NDCG (Normalized Discounted Cumulative Gain)** | Evaluates ranking quality while considering different relevance levels. |
+| **Context Relevance** | Measures whether retrieved information is relevant to the query. |
+| **Faithfulness** | Measures whether generated claims are supported by retrieved context. |
+| **Answer Relevance** | Measures whether the generated answer addresses the user's question. |
+| **Answer Correctness** | Measures whether the generated answer is factually correct. |
+| **Citation Accuracy** | Measures whether citations correctly support generated claims. |
+| **Retrieval Latency** | Measures the time required to retrieve relevant information. |
+
+##### RAG Evaluation Components
+
+RAG evaluation can be divided into three major components:
+
+1. **Retrieval Evaluation**
+    - Did the retriever find the correct documents?
+    - Are the retrieved documents relevant to the user query?
+    - Were the most relevant documents ranked highly?
+
+2. **Generation Evaluation**
+    - Did the LLM correctly use the retrieved information?
+    - Is the generated response relevant and accurate?
+    - Does the generated response contain unsupported claims?
+
+3. **End-to-End Evaluation**
+    - Did the complete RAG system successfully answer the user's question?
+    - How long did the system take to generate the response?
+    - What was the total cost of generating the response?
+
+```mermaid
+flowchart LR
+    A["User Query"] --> B["Retriever"]
+    B --> C["Retrieved Context"]
+    C --> D["Generator"]
+    D --> E["Final Response"]
+
+    B -.-> F["Retrieval Evaluation"]
+    D -.-> G["Generation Evaluation"]
+    E -.-> H["End-to-End Evaluation"]
+
+    style F fill:#16a34a,color:#fff
+    style G fill:#7c3aed,color:#fff
+    style H fill:#2563eb,color:#fff
+```
+
+##### Fine-Tuning Evaluation Metrics
+
+| Metric | Description |
+| --- | --- |
+| **Training Loss** | Measures prediction error during training. |
+| **Validation Loss** | Measures prediction error on unseen validation data. |
+| **Perplexity** | Measures how well the model predicts token sequences. |
+| **Accuracy** | Measures the proportion of correct predictions. |
+| **Precision** | Measures the proportion of predicted positives that are correct. |
+| **Recall** | Measures the proportion of actual positives correctly identified. |
+| **F1 Score** | Measures the harmonic mean of precision and recall. |
+| **BLEU** | Measures modified n-gram precision against reference text, with a brevity penalty. |
+| **ROUGE** | Measures textual overlap with reference text, commonly used for summarization. |
+| **Instruction Following** | Measures whether the model follows specified instructions. |
+| **Format Compliance** | Measures whether generated outputs follow the required structure. |
+| **Generalization** | Measures performance on unseen tasks or examples. |
+
+##### Fine-Tuning Evaluation Components
+
+1. **Training Performance**
+    - Monitor training loss.
+    - Monitor learning rate.
+    - Check whether the model is learning from the training dataset.
+
+2. **Validation Performance**
+    - Evaluate the model using unseen validation examples.
+    - Detect overfitting.
+    - Select the best model checkpoint.
+
+3. **Task-Specific Performance**
+    - Evaluate the model on the intended downstream task.
+    - Select appropriate metrics based on the task.
+    - Compare the fine-tuned model with the original pre-trained model.
+
+4. **Generalization and Robustness**
+    - Test the model using previously unseen examples.
+    - Evaluate its performance on different input distributions.
+    - Check whether fine-tuning has degraded previously learned capabilities.
+
+##### Evaluation Comparison
+
+| Evaluation Aspect | RAG | Fine-Tuning |
+| --- | --- | --- |
+| **Primary Focus** | Retrieval and factual grounding | Learned behavior and task performance |
+| **Retrieval Quality** | Important | Not applicable without retrieval |
+| **Training Loss** | Usually not applicable to the generator | Important |
+| **Validation Loss** | Depends on whether components are trained | Important |
+| **Faithfulness** | Important | Important for grounded generation tasks |
+| **Task Accuracy** | Important | Important |
+| **Knowledge Freshness** | Important | Limited by training |
+| **Generalization** | Important | Important |
+| **Inference Latency** | Important | Important |
+| **Hallucination Rate** | Important | Important |
+
+#### 🛠️ Decision-Making Framework
+
+When developing an LLM application, developers should identify the primary problem before selecting an adaptation technique.
+
+```mermaid
+flowchart TD
+    A["Start with a Base LLM"] --> B{"Can Prompt Engineering Solve the Problem?"}
+
+    B -->|Yes| C["Use Prompt Engineering"]
+    B -->|No| D{"What Is the Primary Performance Gap?"}
+
+    D -->|Missing Knowledge| E["Use RAG"]
+    D -->|Poor Task Performance or Behavior| F["Use Fine-Tuning"]
+    D -->|Both Knowledge and Behavior| G["Use RAG + Fine-Tuning"]
+    D -->|External Actions Required| H["Use Tool Calling or AI Agents"]
+
+    E --> I["Evaluate Performance"]
+    F --> I
+    G --> I
+    H --> I
+    C --> I
+
+    style C fill:#64748b,color:#fff
+    style E fill:#16a34a,color:#fff
+    style F fill:#7c3aed,color:#fff
+    style G fill:#2563eb,color:#fff
+    style H fill:#ea580c,color:#fff
+```
+
+| Question | Recommended Approach |
+| --- | --- |
+| Can the problem be solved through better instructions? | **Prompt Engineering** |
+| Does the model lack specific factual information? | **RAG** |
+| Does the model need frequently updated knowledge? | **RAG** |
+| Does the model need to provide source citations? | **RAG** |
+| Does the model fail to follow specialized instructions consistently? | **Fine-Tuning** |
+| Does the model need to learn a specific output style? | **Fine-Tuning** |
+| Does the model perform poorly on a specialized task? | **Fine-Tuning** |
+| Does the model need both specialized behavior and updated knowledge? | **RAG + Fine-Tuning** |
+| Does the model need to execute external actions? | **Tool Calling / AI Agents** |
+
+#### 🚀 Recommended LLM Development Strategy
+
+In practical LLM development, developers should generally start with the simplest approach before introducing more complex techniques.
+
+```mermaid
+flowchart TD
+    A["Step 1: Prompt Engineering"] --> B["Step 2: RAG"]
+    B --> C["Step 3: Fine-Tuning"]
+    C --> D["Step 4: Hybrid Approach"]
+
+    A --- E["Improve Instructions"]
+    B --- F["Improve Knowledge Access"]
+    C --- G["Improve Learned Behavior"]
+    D --- H["Combine Knowledge and Behavior"]
+
+    style A fill:#64748b,color:#fff
+    style B fill:#16a34a,color:#fff
+    style C fill:#7c3aed,color:#fff
+    style D fill:#2563eb,color:#fff
+```
+
+##### Step 1 — Prompt Engineering
+
+- Establish a baseline using the original pre-trained model.
+- Improve model performance through:
+    - Zero-Shot Prompting
+    - Few-Shot Prompting
+    - Role-Based Prompting
+    - Contextual Prompting
+    - Structured Output Instructions
+- Evaluate whether the model can solve the problem without additional infrastructure or training.
+
+##### Step 2 — Retrieval-Augmented Generation (RAG)
+
+- Introduce external knowledge when the model lacks factual information or requires updated data.
+- Build an external knowledge base.
+- Implement document retrieval and context augmentation.
+- Evaluate retrieval quality and response faithfulness.
+
+##### Step 3 — Fine-Tuning
+
+- Improve specialized task performance when prompting alone is insufficient.
+- Collect high-quality task-specific training examples.
+- Select an appropriate fine-tuning technique:
+    - Full Fine-Tuning
+    - PEFT
+    - LoRA
+    - QLoRA
+- Evaluate the fine-tuned model against the baseline model.
+
+##### Step 4 — Hybrid Approach
+
+- Combine RAG and Fine-Tuning when both knowledge and behavioral adaptation are required.
+- Use fine-tuning to improve specialized capabilities.
+- Use RAG to provide accurate and updated external information.
+- Evaluate both individual components and the complete system.
+
+**Important Note:**
+
+- This is a general development strategy rather than a mandatory sequence.
+- Depending on the application, developers may skip individual steps.
+- For example, a sentiment classification system may require fine-tuning without RAG, while a company documentation chatbot may require RAG without fine-tuning.
+
+#### 💡 Key Takeaways
+
+| Technique | Core Purpose | What It Changes |
+| --- | --- | --- |
+| **Prompt Engineering** | Teach the model what to do through instructions. | Input prompt |
+| **RAG** | Provide the model with relevant external knowledge. | Input context |
+| **Fine-Tuning** | Teach the model how to perform specialized tasks. | Trainable parameters |
+| **RAG + Fine-Tuning** | Combine external knowledge with specialized capabilities. | Parameters and input context |
+| **Tool Calling** | Enable the model to interact with external systems. | Available actions |
+| **AI Agents** | Enable multi-step task execution and decision-making. | Application workflow |
+
+##### Fundamental Distinction
+
+- **Prompt Engineering** → Improve the instructions.
+- **RAG** → Improve the information available to the model.
+- **Fine-Tuning** → Improve the model's learned behavior and task-specific capabilities.
+- **Hybrid Approach** → Improve both knowledge access and model behavior.
+- **Tool Calling** → Extend the model's ability to interact with external systems.
+- **AI Agents** → Enable the model to accomplish complex, multi-step tasks.
+
+```mermaid
+flowchart TD
+    A["LLM Enhancement Techniques"]
+
+    A --> B["Prompt Engineering"]
+    A --> C["RAG"]
+    A --> D["Fine-Tuning"]
+    A --> E["Tool Calling"]
+    A --> F["AI Agents"]
+
+    B --> G["Better Instructions"]
+    C --> H["Better Knowledge Access"]
+    D --> I["Better Learned Capabilities"]
+    E --> J["External Actions"]
+    F --> K["Multi-Step Workflows"]
+
+    C --> L["Hybrid Approach"]
+    D --> L
+    L --> M["Knowledge + Specialized Behavior"]
+
+    style B fill:#64748b,color:#fff
+    style C fill:#16a34a,color:#fff
+    style D fill:#7c3aed,color:#fff
+    style E fill:#ea580c,color:#fff
+    style F fill:#0891b2,color:#fff
+    style L fill:#2563eb,color:#fff
+```
+
+##### Final Summary of Comparison between RAG and Fine-tuning
+
+- **RAG** is primarily a knowledge augmentation technique.
+- **Fine-Tuning** is primarily a model adaptation technique.
+- RAG changes the information provided to the model during inference.
+- Fine-tuning changes the model's trainable parameters during training.
+- RAG can reduce knowledge-related hallucinations by providing external evidence.
+- Fine-tuning can improve task-specific accuracy, consistency, and instruction-following capabilities.
+- Neither RAG nor Fine-Tuning guarantees completely accurate responses.
+- Combining RAG and Fine-Tuning can create more capable, specialized, and reliable LLM applications.
+- The appropriate technique depends on the application's requirements, available data, computational resources, and evaluation results.
 
 ## 11. [RAG](./RAG/README.md)
 
